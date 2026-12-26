@@ -1,0 +1,216 @@
+<!-- SPDX-License-Identifier: (MIT OR Apache-2.0) AND OFL-1.1 -->
+
+<p align="center">
+  <img src="https://cloudcdn.pro/beonux-icons/v1/logos/beonux-icons.svg" alt="Beonux b logo" width="128" />
+</p>
+
+<h1 align="center">beonux-fonts</h1>
+
+<p align="center">
+  One type family for the whole desktop, from the clock to the terminal, with companions for other languages.
+</p>
+
+<p align="center">
+  <a href="https://github.com/beonux/beonux-fonts/actions"><img src="https://img.shields.io/github/actions/workflow/status/beonux/beonux-fonts/ci.yml?event=pull_request&amp;style=for-the-badge&amp;logo=github" alt="Build" height="28" /></a>
+  <a href="https://github.com/beonux/beonux-fonts/tree/main"><img src="https://img.shields.io/badge/source-v0.0.1-fc8d62?style=for-the-badge&amp;logo=github" alt="Source v0.0.1" height="28" /></a>
+  <a href="DEVELOPMENT.md"><img src="https://img.shields.io/badge/docs-guide-4349C8?style=for-the-badge&amp;labelColor=555555&amp;logo=readthedocs" alt="Docs" height="28" /></a>
+  <a href="https://scorecard.dev/viewer/?uri=github.com/beonux/beonux-fonts"><img src="https://img.shields.io/ossf-scorecard/github.com/beonux/beonux-fonts?style=for-the-badge&amp;label=OpenSSF%20Scorecard&amp;logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-OFL--1.1-blue.svg?style=for-the-badge" alt="Font licence: OFL-1.1" height="28" /></a>
+  <a href="#requirements"><img src="https://img.shields.io/badge/Python-93450a.svg?style=for-the-badge&amp;logo=python" alt="Python" height="28" /></a>
+</p>
+
+<p align="center">
+  <img src="https://cloudcdn.pro/beonux-shell/v1/images/demo-0.0.1.gif" alt="Beonux Shell on niri. Open the launcher and control centre, then switch from Dusk to Porcelain." width="100%" />
+</p>
+
+---
+
+## Contents
+
+**Getting started**
+
+- [Install](#install)
+- [Requirements](#requirements)
+- [Quick Start](#quick-start)
+
+**The beonux-fonts ecosystem**
+
+- [The beonux-fonts ecosystem](#the-beonux-fonts-ecosystem)
+
+**Font reference**
+
+- [Capabilities at a glance](#capabilities-at-a-glance)
+- [Ecosystem comparison](#ecosystem-comparison)
+- [Benchmarks](#benchmarks)
+- [Features](#features)
+- [Configuration](#configuration)
+- [Examples](#examples)
+
+**Operational**
+
+- [When not to use beonux-fonts](#when-not-to-use-beonux-fonts)
+- [Development](#development)
+- [Security](#security)
+- [Documentation](#documentation)
+- [Stability guarantees](#stability-guarantees)
+- [License](#license)
+
+---
+
+## Install
+
+The Beonux image supplies these fonts. To use them elsewhere, clone this repository and open the files you want from [fonts](fonts).
+
+```sh
+git clone --depth 1 --branch feat/v0.0.1 https://github.com/beonux/beonux-fonts.git
+cd beonux-fonts
+```
+
+---
+
+## Requirements
+
+Any system that reads TrueType fonts can use them. The emoji font stores colour bitmaps, which Linux and Android draw. To rebuild or test the fonts you need Git, Make and [uv](https://docs.astral.sh/uv/).
+
+---
+
+## Quick Start
+
+Copy the system fonts into a folder and look at them before you install anything.
+
+```sh
+stage=$(mktemp -d)
+make install DESTDIR="$stage"
+ls "$stage/usr/share/fonts"
+```
+
+---
+
+## The beonux-fonts ecosystem
+
+Start with the [Beonux website](https://beonux.github.io/) for a desktop tour, or read the [live USB guide](https://github.com/beonux/beonux-iso/blob/main/docs/LIVE-ISO.md) to try it on your hardware.
+
+| Area | Repository | What you’ll find |
+| --- | --- | --- |
+| Discover | [beonux.github.io](https://github.com/beonux/beonux.github.io) | Explore the website and see how the desktop works. |
+| Discover | [beonux-wiki](https://github.com/beonux/beonux-wiki) | Read the handbook, from the first boot to troubleshooting. |
+| Install | [beonux-iso](https://github.com/beonux/beonux-iso) | Build live USB media and try the desktop. |
+| Install | [beonux-src](https://github.com/beonux/beonux-src) | Inspect the CachyOS image, CPU profiles and verified system files. |
+| Install | [beonux-calamares](https://github.com/beonux/beonux-calamares) | Find the configuration and themes for the graphical installer. |
+| Desktop | [beonux-plymouth](https://github.com/beonux/beonux-plymouth) | See the Beonux boot splash. |
+| Desktop | [beonux-shell](https://github.com/beonux/beonux-shell) | Explore the panel, launcher and controls for the niri desktop. |
+| Desktop | [beonux-icons](https://github.com/beonux/beonux-icons) | Browse the icons for the Dusk and Porcelain themes. |
+| Desktop | [beonux-fonts](https://github.com/beonux/beonux-fonts) | Get Beonux Sans, its terminal cut and the language fonts. |
+| Desktop | [beonux-settings](https://github.com/beonux/beonux-settings) | Find the default shortcuts, terminal settings and session configuration. |
+| Maintenance | [beonux-upgrade](https://github.com/beonux/beonux-upgrade) | Check for an update, try it once and choose which system to keep. |
+| Maintenance | [beonux-recovery](https://github.com/beonux/beonux-recovery) | Inspect the EFI recovery tools for boot slots and Btrfs snapshots. |
+| Project | [beonux-press](https://github.com/beonux/beonux-press) | Find screenshots, artwork and notes for reviewers. |
+| Project | [.github](https://github.com/beonux/.github) | Visit the organization profile and find the community guidelines. |
+
+---
+
+## Capabilities at a glance
+
+| Folder | What it is for | Adapted from |
+| :--- | :--- | :--- |
+| [beonux-sans](fonts/beonux-sans) | Reading, controls and small labels, in Latin, Greek and Cyrillic | Inter 4.1 |
+| [beonux-sans-mono](fonts/beonux-sans-mono) | Terminals and code | Beonux Sans |
+| [beonux-sans-languages](fonts/beonux-sans-languages) | 170 fonts for other scripts, symbols and emoji | Noto |
+| [beonux-display](fonts/beonux-display) and [beonux-edition](fonts/beonux-edition) | Brand lettering, never installed with the system | Original drawings |
+| [web](fonts/web) and [print](fonts/print) | WOFF2 files for websites and fixed cuts for documents | The fonts above |
+
+---
+
+## Ecosystem comparison
+
+| Project | Start here for | What you get |
+| :--- | :--- | :--- |
+| Beonux fonts | One look across a desktop and terminal | Inter and Noto designs, matched in size under one name |
+| [Inter](https://github.com/rsms/inter) | The original text face | More optical sizes and features, and wide app support |
+| [Noto](https://fonts.google.com/noto) | The original language designs | More weights, widths and serif styles |
+
+---
+
+## Benchmarks
+
+| Measure | Result | Where it comes from |
+| :--- | ---: | :--- |
+| Fonts in this repository | 205 files | [SHA256SUMS](fonts/SHA256SUMS) |
+| Language, symbol and emoji fonts | 97 MB | `make fonts` |
+
+---
+
+## Features
+
+### One family, many scripts
+
+Beonux Sans draws Latin, Greek and Cyrillic. When text needs another script, the system picks the matching font, such as Beonux Sans Arabic or Beonux Sans JP. Most are scaled so their letters sit level with Beonux Sans. East Asian characters keep their full square.
+
+### Every file can be traced
+
+`make reproduce` downloads the public Inter and Noto designs, checks their digests, rebuilds the fonts and compares every byte. Beonux Display is original artwork, so it has no outside source.
+
+### Measured by Lean
+
+`make prove` reads the measurements from every font and checks them with Lean. The [typography guide](docs/TYPOGRAPHY.md) says exactly what is proved.
+
+---
+
+## Configuration
+
+The rule that picks a font for each language is [60-beonux.conf](https://github.com/beonux/beonux-settings/blob/feat/v0.0.1/etc/fonts/conf.d/60-beonux.conf) in beonux-settings. The [typography guide](docs/TYPOGRAPHY.md) lists sizes and weights for each role.
+
+---
+
+## Examples
+
+See which font your system would use for Japanese.
+
+```sh
+fc-match "Beonux Sans:lang=ja"
+```
+
+---
+
+## When not to use beonux-fonts
+
+- **Rare Chinese characters.** About 68,000 rarely used ideographs are missing.
+- **Many weights of the terminal font.** Beonux Sans Mono comes in Regular, Bold, Italic and Bold Italic.
+- **Italics outside Latin, Greek and Cyrillic.** The language fonts are upright.
+
+---
+
+## Development
+
+```sh
+make test prove reproduce
+```
+
+Change a font by changing its build script, never the file. The [development guide](DEVELOPMENT.md) lists each command.
+
+---
+
+## Security
+
+Every outside design is pinned to a commit and a SHA-256 digest, and the build stops if one differs. Report a vulnerability through the [security policy](SECURITY.md), not a public issue.
+
+---
+
+## Documentation
+
+- [Typography guide](docs/TYPOGRAPHY.md)
+- [Development](DEVELOPMENT.md)
+- [Contributing](CONTRIBUTING.md)
+- [List of language sources](scripts/script-fonts.tsv)
+
+---
+
+## Stability guarantees
+
+Family names stay the same. Before version 0.1.0, letter shapes and spacing can change between releases. Read the [changelog](CHANGELOG.md) before you update a document that depends on line breaks.
+
+---
+
+## License
+
+The fonts are under the [SIL Open Font License 1.1](LICENSES/OFL-1.1.txt). Beonux Sans is adapted from Inter by The Inter Project Authors, and the language fonts from Noto by Google and its contributors. Each folder names its authors in `OFL.txt`. The build tools are under [MIT or Apache-2.0](LICENSE).
