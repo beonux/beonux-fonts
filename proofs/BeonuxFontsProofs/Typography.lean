@@ -37,25 +37,10 @@ def minorPower : Nat → Int × Int
     let (a, b) := minorPower n
     (b, a - b)
 
-theorem crossing_powers : minorPower 5 = (-3, 5) ∧ minorPower 6 = (5, -8) := by decide
-
 /-- Evaluate a reduced power at one end of the millionth bracket. -/
 def scaledMinorPower (n : Nat) (endpoint : Int) : Nat :=
   let (a, b) := minorPower n
   (a * 1000000 + b * endpoint).toNat
-
-/-- Twice rounding outline coordinates to the grid allows two units of horizontal error.
-    With t = 1/φ, t⁵ = 5t − 3 and t⁶ = 5 − 8t. The interval uses the
-    inner bracket endpoints, so its error bound holds for every t in the bracket. -/
-def goldenCut (small : Bool) (height numerator : Nat) : Bool :=
-  let n := if small then 5 else 6
-  let a := scaledMinorPower n 618033
-  let b := scaledMinorPower n 618034
-  let lower := min a b
-  let upper := max a b
-  decide (0 < height ∧ 0 < numerator ∧
-    upper * height^2 ≤ 1000000 * (numerator + 2*height) ∧
-    1000000 * numerator ≤ lower * height^2 + 2000000 * height)
 
 /-- With t = 1/φ, t⁴ = 2 − 3t. -/
 theorem fullness_power : minorPower 4 = (2, -3) := by decide

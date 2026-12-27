@@ -4,7 +4,17 @@ from math import dist, radians, tan
 from pathlib import Path
 
 from display_outlines import (
-    contours, corners, gap, handles, is_circle, lean_of, read_quadratics, shape, turn_of, unit_corner, upright,
+    contours,
+    corners,
+    gap,
+    handles,
+    is_circle,
+    lean_of,
+    read_quadratics,
+    shape,
+    turn_of,
+    unit_corner,
+    upright,
 )
 from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.ttLib import TTFont

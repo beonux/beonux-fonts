@@ -10,7 +10,6 @@ from sans_outlines import (
     complete_digraph,
     draw_variable,
     fit_companion,
-    fit_print_crossings,
     preserve_script_forms,
 )
 from type_proportions import script_metrics
@@ -63,7 +62,7 @@ def build(masters, output):
         select_letterforms(font)
         caption = deepcopy(font)
         for face, small in ((font, False), (caption, True)):
-            for glyph in ("X", "x", "R", "e", "a", "G.1", "one", "period"):
+            for glyph in ("R", "e", "a", "G.1", "one", "period"):
                 draw_variable(face, glyph, small)
         for role in ("Caption", "Compact"):
             companion = instantiateVariableFont(caption, {"opsz": 14}, inplace=False)
@@ -83,7 +82,6 @@ def build(masters, output):
             cuts.append(("SemiBold", 600, 32))
         for name, weight, size in cuts:
             cut = instantiateVariableFont(font, {"wght": weight, "opsz": size}, inplace=False)
-            fit_print_crossings(cut)
             cut.recalcTimestamp = False
             set_names(cut, name)
             cut.save(output / ("BeonuxSans-" + name.replace(" ", "") + ".ttf"))

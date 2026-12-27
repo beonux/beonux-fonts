@@ -6,7 +6,7 @@ import subprocess
 import unicodedata
 from pathlib import Path
 
-from fontTools.pens.recordingPen import DecomposingRecordingPen, RecordingPen
+from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.ttLib import TTFont
 
 
@@ -33,31 +33,15 @@ def verify(masters, built):
                 for size in ((14,) if role else (14, 23, 32)):
                     axes = f"wght={weight},opsz={size}"
                     gs = font.getGlyphSet(location={"wght": weight, **({} if role else {"opsz": size})})
-                    for glyph in ("X", "x"):
-                        pen = RecordingPen()
-                        gs[glyph].draw(pen)
-                        contours = []
-                        for op, args in pen.value:
-                            if op == "moveTo":
-                                contours.append([])
-                            if op in ("moveTo", "lineTo"):
-                                contours[-1].append(args[0])
-                        assert [len(c) for c in contours] == [8, 4], (path, axes, glyph)
-                        # Both ends of the lifted arm must clear the right edge of the diagonal.
-                        main, arm = contours
-                        upper, lower = main[3], main[4]
-                        for x, y in arm[-2:]:
-                            edge = lower[0] + (upper[0]-lower[0]) * y/upper[1]
-                            assert x - edge > 30, (path, axes, glyph, x-edge)
                     for word in cases:
                         normal = shape(path, word, axes)
                         assert normal == shape(path, unicodedata.normalize("NFD", word), axes), (path, axes, word)
                         assert all(g["g"] != ".notdef" for g in normal)
                     widths = {sum(g["ax"] for g in shape(path, s, axes, "tnum")) for s in ("11:11", "20:08", "88:88")}
                     assert len(widths) == 1, (path, axes, widths)
-                    # Shared components must not turn a Greek or Cyrillic letter into the Latin signature.
+                    # x is whole in reading text, in every script. Only Beonux Display cuts it.
                     ref = source.getGlyphSet(location={"wght": weight, "opsz": size})
-                    for char in "ΧХх×":
+                    for char in "XxΧХх×":
                         glyph = font.getBestCmap()[ord(char)]
                         a, b = DecomposingRecordingPen(gs), DecomposingRecordingPen(ref)
                         gs[glyph].draw(a)

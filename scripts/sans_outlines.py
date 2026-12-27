@@ -1,62 +1,11 @@
 """Optical drawings for Beonux Sans, in the coordinate system of each Inter master."""
 from copy import deepcopy
-from math import sqrt
 
 from fontTools.misc.roundTools import otRound
-from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib.tables._g_l_y_f import GlyphCoordinates
 from fontTools.ttLib.tables.TupleVariation import TupleVariation
 from fontTools.varLib.iup import iup_delta
 from fontTools.varLib.models import VariationModel, supportScalar
-
-
-def cut_width(height, small):
-    """Set the horizontal design clearance before grid rounding."""
-    inverse_phi = (sqrt(5) - 1) / 2
-    return height * inverse_phi ** (5 if small else 6)
-
-
-def fit_print_crossings(font):
-    """Refit both inner terminals after interpolation onto a static print grid."""
-    for name in ("X", "x"):
-        glyph = font["glyf"][name]
-        points = glyph.coordinates
-        ux, height = points[3]
-        lx, _ = points[4]
-        for index in (-2, -1):
-            _, y = points[index]
-            edge = lx + (ux - lx) * y / height
-            points[index] = otRound(edge + cut_width(height, False)), y
-        glyph.recalcBounds(font["glyf"])
-
-
-def signature(points, lower, caption):
-    """Join three arms and cut the rising arm parallel to the descending stroke."""
-    top, foot = (13, 17) if lower else (15, 19)
-    height = points[3][1]
-    # Each edge is x = origin + slope * y. Taking the terminals from the
-    # current master retains the italic slant, the cap height and stroke contrast.
-    def edge(bottom, upper):
-        """Return the intercept and slope through two original stroke terminals."""
-        x = points[bottom][0]
-        return x, (points[upper][0] - x) / height
-
-    fall_left, fall_right = edge(foot + 1, 3), edge(foot, 4)
-    rise_left, rise_right = edge(0, top), edge(-1, top + 1)
-
-    def meet(rise, fall, gap=0):
-        """Find a junction between the two edges or a parallel cut at a given gap."""
-        y = (fall[0] + gap - rise[0]) / (rise[1] - fall[1])
-        return rise[0] + y * rise[1], y
-
-    gap = cut_width(height, caption)
-    # A slightly oblique finish repeats the angle at the crossing.
-    y = height - .17 * (points[top + 1][0] - points[top][0])
-    tip = (rise_left[0] + y * rise_left[1], y)
-    return ([points[0], meet(rise_left, fall_left), points[3], points[4],
-             points[foot], points[foot + 1], meet(rise_right, fall_left), points[-1]],
-            [tip, points[top + 1], meet(rise_right, fall_right, gap),
-             meet(rise_left, fall_right, gap)])
 
 
 def optical_points(points, name, caption):
@@ -104,19 +53,7 @@ def draw_variable(font, name, caption=False):
             scalar = supportScalar(location, support)
             if scalar:
                 coords += delta * scalar
-        if name in {"X", "x"}:
-            contours = signature(coords[:-4], name == "x", caption)
-            new_points = [p for contour in contours for p in contour]
-            if not location:
-                pen = TTGlyphPen(None)
-                for contour in contours:
-                    pen.moveTo(contour[0])
-                    for point in contour[1:]:
-                        pen.lineTo(point)
-                    pen.closePath()
-                glyf[name] = pen.glyph()
-        else:
-            new_points = optical_points(coords[:-4], name, caption)
+        new_points = optical_points(coords[:-4], name, caption)
         drawn = GlyphCoordinates(new_points + list(coords[-4:]))
         drawn.toInt()
         masters.append(drawn)
@@ -128,7 +65,7 @@ def draw_variable(font, name, caption=False):
 
 
 def preserve_script_forms(font):
-    """Keep Greek, Cyrillic and Roman numeral composites on the original connected skeleton."""
+    """Give Greek, Cyrillic and Roman numerals an X of their own, which Beonux Display leaves whole."""
     glyf, variations = font["glyf"], font["gvar"].variations
     backups = {"X": "Chi", "x": "uni0445"}
     for original, backup in backups.items():

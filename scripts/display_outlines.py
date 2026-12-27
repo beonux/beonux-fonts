@@ -3,7 +3,7 @@
 A letter is a list of contours, a contour a list of segments, and a segment the points of one line, or of one
 quadratic or cubic curve. Every weight is drawn with the same segments, so that the weights blend.
 """
-from itertools import product
+from itertools import pairwise, product
 from math import dist, hypot, sqrt
 
 from fontTools.cu2qu import curves_to_quadratic
@@ -101,8 +101,8 @@ def turn_of(parts, slant):
 def turns_once(parts, slant):
     """A corner only turns one way, and never runs back. The curve of an infinity sign does both."""
     points = [upright(parts[0][0], slant)] + [upright(p, slant) for part in parts for p in part[1:]]
-    steps = [(b[0] - a[0], b[1] - a[1]) for a, b in zip(points, points[1:]) if dist(a, b) > 1]
-    turns = [a[0] * b[1] - a[1] * b[0] for a, b in zip(steps, steps[1:])]
+    steps = [(b[0] - a[0], b[1] - a[1]) for a, b in pairwise(points) if dist(a, b) > 1]
+    turns = [a[0] * b[1] - a[1] * b[0] for a, b in pairwise(steps)]
     one_way = min(turns, default=0) > -40 or max(turns, default=0) < 40
     return one_way and all(min(way) > -1 or max(way) < 1 for way in zip(*steps))
 
@@ -122,7 +122,7 @@ def is_circle(ring):
     points = [p for part in ring for p in (part[0], middle(part))]
     centre = [(min(p[i] for p in points) + max(p[i] for p in points)) / 2 for i in (0, 1)]
     ways = [(x - centre[0], y - centre[1]) for x, y in points]
-    for lean in range(0, 41):
+    for lean in range(41):
         radii = [hypot(x - lean / 200 * y, y) for x, y in ways]
         if max(radii) - min(radii) < max(.012 * max(radii), 1.5):
             return True

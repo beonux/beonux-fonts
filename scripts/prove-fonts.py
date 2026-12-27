@@ -9,9 +9,7 @@ import tempfile
 from pathlib import Path
 
 from display_facts import ROUND, openings, rounded_corners, source_of
-from fontTools.misc.roundTools import otRound
 from fontTools.pens.boundsPen import BoundsPen
-from fontTools.pens.recordingPen import RecordingPen
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -21,31 +19,8 @@ DISPLAY = {"beonux-display.ttf", "beonux-display-italic.ttf"}
 FORMATS = {".otf", ".ttf", ".woff2", ".woff"}
 
 
-def cut_points(font, name):
-    """Measure both ends of the raised arm on the default and every outline variation peak."""
-    locations = {()}
-    if "gvar" in font:
-        for item in font["gvar"].variations[name]:
-            locations.add(tuple(sorted((axis, support[1]) for axis, support in item.axes.items())))
-    for location in sorted(locations):
-        glyphs = font.getGlyphSet(location=dict(location), normalized=True)
-        pen = RecordingPen()
-        glyphs[name].draw(pen)
-        operations = [op for op, args in pen.value]
-        if operations != ["moveTo"] + ["lineTo"]*7 + ["closePath", "moveTo"] + ["lineTo"]*3 + ["closePath"]:
-            raise ValueError(f"Unexpected {name} contour topology at {location}")
-        pts = [(otRound(args[0][0]), otRound(args[0][1])) for op, args in pen.value if args]
-        ux, height = pts[3]
-        lx, baseline = pts[4]
-        if baseline != 0:
-            raise ValueError(f"Unexpected {name} baseline at {location}")
-        for x, y in pts[-2:]:
-            # Signed horizontal clearance from the descending edge, multiplied by height.
-            yield height, (x-lx)*height - (ux-lx)*y
-
-
 def statements(path):
-    """Read the actual script metrics, variation tags and Latin crossing geometry."""
+    """Read the actual script metrics, variation tags and Latin glyph sizes."""
     with TTFont(path, checkChecksums=2) as font:
         metrics = font["OS/2"]
         em = font["head"].unitsPerEm
@@ -72,13 +47,6 @@ def statements(path):
             extents.append((int(x1-x0), int(y1-y0), int(glyphs[name].width)))
         minima = [min(axis) for axis in zip(*extents)]
         yield f"latinCaseMetrics {len(set(names))} " + " ".join(map(str, minima))
-        if "sans" in path.stem.lower():
-            small = str(any(cut in path.stem.lower() for cut in ("caption", "compact"))).lower()
-            for name in ("X", "x"):
-                for height, numerator in cut_points(font, name):
-                    if numerator <= 0:
-                        raise ValueError(f"{path}: closed {name} crossing")
-                    yield f"goldenCut {small} {height} {numerator}"
 
 
 def tells_steps_apart(wide, high, both, product, area):

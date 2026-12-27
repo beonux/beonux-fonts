@@ -8,4 +8,5 @@ All notable changes to this project will be documented in this file.
 - Rebuild every font from its public source and compare it byte for byte. The brand lettering is original artwork and has no outside source.
 - Check the measurements of every font with Lean.
 - Install the brand lettering with the system.
+- Give normal text a whole x. The cut belongs to titles, in Beonux Display and the brand lettering.
 - Draw Beonux Display, a face for titles in nine weights with italics. It has the characters and widths of Beonux Sans, fuller curves and an x with four arms, and Lean checks their proportions. The original lettering moves to `fonts/beonux-lettering`.

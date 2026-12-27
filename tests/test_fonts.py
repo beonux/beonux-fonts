@@ -1,5 +1,6 @@
 """Open every font and check its identity, credit, licence and characters."""
 import csv
+import itertools
 import subprocess
 import tempfile
 import unicodedata
@@ -94,7 +95,7 @@ class TestFonts(unittest.TestCase):
                     for letter in "Hamburgefonstiv":
                         pen.glyphSet[letter].draw(pen)
                     ink.append(abs(pen.value))
-                steps = [dark / light for light, dark in zip(ink, ink[1:])]
+                steps = [dark / light for light, dark in itertools.pairwise(ink)]
                 self.assertGreater(min(steps), 1.07, steps)
 
     def test_the_left_edge_of_every_letter_is_the_one_in_the_table(self):
@@ -132,6 +133,23 @@ class TestFonts(unittest.TestCase):
                 self.assertEqual({unicodedata.normalize("NFD", chr(code))[0] for code in letters}, {"x", "X"})
                 self.assertTrue({ord(c) for c in "xX\u1e8a\u1e8b\u1e8c\u1e8d"} <= letters)
                 self.assertEqual([c for c in "$\u00a2\u00a3\u00a5\u20ac\u20b9\u20bd\u20a9\u20bf\u20ba\u20ab\u20b4\u20aa\u20a6" if ord(c) not in names], [])
+
+    def test_normal_text_has_a_whole_x(self):
+        """The cut belongs to titles. Everywhere else x is one piece, and the same as the Cyrillic letter beside it."""
+        text = [*(FONTS / "beonux-sans").glob("*.ttf"), *(FONTS / "beonux-sans-mono").glob("*.ttf"),
+                *(FONTS / "web").glob("beonux-sans*.woff2"), *(FONTS / "print").glob("BeonuxSans-*.ttf")]
+        self.assertGreater(len(text), 15)
+        for path in sorted(text):
+            with self.subTest(path.name), TTFont(path) as font:
+                names, glyphs = font.getBestCmap(), font.getGlyphSet()
+                for latin, cyrillic in ("xх", "XХ"):
+                    drawn = []
+                    for char in (latin, cyrillic):
+                        pen = DecomposingRecordingPen(glyphs)
+                        glyphs[names[ord(char)]].draw(pen)
+                        drawn.append(pen.value)
+                    self.assertEqual(sum(operation == "closePath" for operation, _ in drawn[0]), 1, latin)
+                    self.assertEqual(*drawn)
 
     def test_reading_text_keeps_its_proportions(self):
         """The heights of Inter 4.1, on its grid of 2048, so that text set in Inter does not move."""

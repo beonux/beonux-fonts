@@ -15,7 +15,6 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen, RecordingPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
-from sans_outlines import fit_print_crossings
 from type_proportions import script_metrics
 
 CELL, EM, ASCENT, DESCENT = 1229, 2048, 2090, -610
@@ -181,7 +180,6 @@ def build_style(source, style, output):
     builder.font["OS/2"].panose.bFamilyType = 2
     builder.font["OS/2"].panose.bProportion = 9
     script_metrics(builder.font)
-    fit_print_crossings(builder.font)
     builder.setupPost(isFixedPitch=1, italicAngle=-9.4 if italic else 0)
     builder.font["head"].macStyle = (1 if weight == 700 else 0) | (2 if italic else 0)
     builder.font["head"].created = builder.font["head"].modified = source["head"].modified

@@ -1,6 +1,6 @@
 # Beonux typography
 
-Beonux Sans is the system face. Its upright and italic cuts use the optical-size and weight masters from Inter 4.1, with a tailed lowercase l and a spurred capital G selected for Beonux. The optical size changes from 14 to 32 points. Beonux redraws the Latin X and x with a detached upper-right arm. The terminal follows the italic’s slant and its opening grows in the small-text cuts. Accents sit over the same base drawing. Keep the multiplication sign and visually similar Greek and Cyrillic letters on their own skeletons. Both cuts support weights from 100 to 900.
+Beonux Sans is the system face. Its upright and italic cuts use the optical-size and weight masters from Inter 4.1, with a tailed lowercase l and a spurred capital G selected for Beonux. The optical size changes from 14 to 32 points. The X and x are whole, because the cut belongs to titles. Both cuts support weights from 100 to 900.
 
 Beonux Display is the face for titles. It has nine weights, from Ultralight to Black, each with an italic, and the characters and widths of Beonux Sans at its largest optical size. Its curves are fuller and its Latin X and x have four separate arms. Use it from 29 px on.
 
@@ -45,7 +45,7 @@ uv run --no-project --with fonttools==4.69.1 --with brotli==1.2.1 python scripts
 
 The recommended synthetic superscript and subscript squares in every Beonux font use one em divided by φ, rounded to the nearest font unit. This gives 618 units on the 1000-unit grid of the brand lettering, and 1266 on the 2048-unit grid of Sans and Display. Native superscript glyphs and application-specific layout have their own positioning.
 
-The horizontal cut in the Sans X and x uses letter height divided by φ⁶. Caption and Compact use height divided by φ⁵ to keep the counter open at small sizes. The grid tolerance is two font units at the measured outline masters and static cuts. The variable font interpolates between masters. The original Beonux Edition brand lettering retains its own crossing.
+The original Beonux Edition brand lettering retains its own crossing.
 
 In Beonux Display, Lean checks the curves of every Latin letter in the three drawn weights, upright and italic, against the step 1/φ⁴, and the openings of X and x with the exceptions above. Both are measured in the finished files. The curves are held to 3/10 of a unit along the two sides of each corner. Lean also refuses the steps 1/φ³ and 1/φ⁵, except on a few small corners, where the grid of the font is too coarse to tell them apart. `make prove` prints how many.
 
@@ -61,7 +61,7 @@ python3 scripts/verify-sans-font.py build/sources/inter fonts/beonux-sans
 python3 scripts/proof-system-type.py /tmp/beonux-type-proof
 ```
 
-The first command extracts script sizes, the basic Latin upper- and lowercase glyph measurements, and Sans crossing coordinates from the packaged fonts. Lean proves that the nearest golden minor is unique and checks the extracted values with integer arithmetic. The extractor rejects variable script-size overrides. It accepts additional font directories to cover the shell, websites and print deliveries and rejects different files under the same release filename. The fontTools decoder and the extractor form the boundary between the font bytes and the Lean statements.
+The first command extracts script sizes, and the basic Latin upper- and lowercase glyph measurements from the packaged fonts. Lean proves that the nearest golden minor is unique and checks the extracted values with integer arithmetic. The extractor rejects variable script-size overrides. It accepts additional font directories to cover the shell, websites and print deliveries and rejects different files under the same release filename. The fontTools decoder and the extractor form the boundary between the font bytes and the Lean statements.
 
 The second command shapes “BEONUX”, “Beonux” and “beonux”, accented X and x, and the Croatian capital, titlecase and lowercase digraphs. It checks precomposed and decomposed accents, tabular clock widths and independent Greek, Cyrillic and mathematical signs. The [compact-label fixture](typography-labels.tsv) uses English, German and French settings messages. It measures every label at 14 px, weight 500 and a 144 px text budget. Keep long labels free to wrap, including after users enlarge text.
 
