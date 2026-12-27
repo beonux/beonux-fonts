@@ -8,6 +8,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+from display_facts import ROUND, openings, rounded_corners, source_of
 from fontTools.misc.roundTools import otRound
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.recordingPen import RecordingPen
@@ -16,6 +17,7 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).resolve().parents[1]
 FONTS = ROOT / "fonts"
 LANGUAGES = "beonux-sans-languages"
+DISPLAY = {"beonux-display.ttf", "beonux-display-italic.ttf"}
 FORMATS = {".otf", ".ttf", ".woff2", ".woff"}
 
 
@@ -79,9 +81,29 @@ def statements(path):
                     yield f"goldenCut {small} {height} {numerator}"
 
 
+def tells_steps_apart(wide, high, both, product, area):
+    """Whether a corner is large enough to refuse the steps of phi beside the one used. Lean checks the answer."""
+    def left(step):
+        part = 1 - ((5 ** .5 - 1) / 2) ** step
+        return wide * high * (1 + 3 * (part * both + part * part * product) / 1e6) / 20
+
+    return all(abs(area - left(step)) > .3 * (wide + high) + 1e-3 for step in (3, 5))
+
+
+def display_statements(path):
+    """The curves and the openings of Beonux Display, against the Beonux Sans it is drawn from."""
+    with TTFont(path) as font, source_of(path) as source:
+        for char in ROUND:
+            for corner in rounded_corners(font, source, char):
+                rule = "goldenCorner" if tells_steps_apart(*corner) else "fullerCorner 4"
+                yield f"{rule} " + " ".join(map(str, corner))
+        for opening in openings(font):
+            yield "goldenOpening " + " ".join(map(str, opening))
+
+
 def prove(directories, certificate=None):
     """Require the core inventory, reject divergent copies and kernel-check the extracted examples."""
-    required = {"beonux-edition.ttf", "beonux-display-variable.ttf"}
+    required = DISPLAY | {"beonux-edition.ttf", "beonux-display-variable.ttf"}
     required.update("beonux-display-" + w + ext for w, ext in itertools.product(
         ("light", "regular", "medium", "semibold", "bold"), (".otf", ".ttf")))
     required.update("beonux-sans" + role + slant + ".ttf" for role, slant in itertools.product(
@@ -99,7 +121,7 @@ def prove(directories, certificate=None):
         by_name[path.name] = digest
         if digest in checks:
             continue
-        checks[digest] = sorted(set(statements(path)))
+        checks[digest] = sorted(set(statements(path)).union(display_statements(path) if path.name in DISPLAY else ()))
     subprocess.run(["lake", "build", "BeonuxFontsProofs.Typography"], cwd=ROOT/"proofs", check=True)
     with tempfile.TemporaryDirectory() as tmp:
         proof = Path(tmp)/"FontMeasurements.lean"
@@ -111,6 +133,9 @@ def prove(directories, certificate=None):
         subprocess.run(["lake", "env", "lean", str(proof)], cwd=ROOT/"proofs", check=True)
         if certificate:
             certificate.write_bytes(proof.read_bytes())
+    rules = [statement.split()[0] for facts in checks.values() for statement in facts]
+    print(f"Display: {rules.count('goldenCorner')} different corners are at the golden step alone. "
+          f"{rules.count('fullerCorner')} small ones cannot tell it from the step beside it.")
     print(f"Lean verified {len(paths)} distributed files, {len(checks)} distinct binaries.")
 
 

@@ -21,7 +21,7 @@ from type_proportions import script_metrics
 
 ROOT = Path(__file__).resolve().parents[1]
 FONT_ROOT = ROOT / "fonts"
-MASTER = FONT_ROOT / "beonux-display/beonux-display-variable.ttf"
+MASTER = FONT_ROOT / "beonux-lettering/beonux-display-variable.ttf"
 FAMILY = "Beonux Edition"
 STYLES = {300: "Light", 400: "Regular", 500: "Medium", 600: "SemiBold", 700: "Bold"}
 ACCENTS = {"\u0300": "gravecomb", "\u0301": "acutecomb", "\u0302": "circumflexcomb",

@@ -118,7 +118,8 @@ Start with the [Beonux website](https://beonux.github.io/) for a desktop tour, o
 | [beonux-sans](fonts/beonux-sans) | Reading, controls and small labels, in Latin, Greek and Cyrillic | Inter 4.1 |
 | [beonux-sans-mono](fonts/beonux-sans-mono) | Terminals and code | Beonux Sans |
 | [beonux-sans-languages](fonts/beonux-sans-languages) | 170 fonts for other scripts, symbols and emoji | Noto |
-| [beonux-display](fonts/beonux-display) and [beonux-edition](fonts/beonux-edition) | Brand lettering, for the large titles of the desktop | Original drawings |
+| [beonux-display](fonts/beonux-display) | Titles, in nine weights with italics | Beonux Sans |
+| [beonux-edition](fonts/beonux-edition) and [beonux-lettering](fonts/beonux-lettering) | Brand lettering and the drawings it comes from | Original drawings |
 | [web](fonts/web) and [print](fonts/print) | WOFF2 files for websites and fixed cuts for documents | The fonts above |
 
 ---
@@ -137,7 +138,7 @@ Start with the [Beonux website](https://beonux.github.io/) for a desktop tour, o
 
 | Measure | Result | Where it comes from |
 | :--- | ---: | :--- |
-| Fonts in this repository | 205 files | [SHA256SUMS](fonts/SHA256SUMS) |
+| Fonts in this repository | 209 files | [SHA256SUMS](fonts/SHA256SUMS) |
 | Language, symbol and emoji fonts | 97 MB | `make fonts` |
 
 ---
@@ -150,7 +151,7 @@ Beonux Sans draws Latin, Greek and Cyrillic. When text needs another script, the
 
 ### Every file can be traced
 
-`make reproduce` downloads the public Inter and Noto designs, checks their digests, rebuilds the fonts and compares every byte. Beonux Display is original artwork, so it has no outside source.
+`make reproduce` downloads the public Inter and Noto designs, checks their digests, rebuilds the fonts and compares every byte. The brand lettering is original artwork, so it has no outside source.
 
 ### Measured by Lean
 

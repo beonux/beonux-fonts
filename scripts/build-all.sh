@@ -30,6 +30,7 @@ brand() {
     mv "$work"/beonux-sans*.ttf "$output/beonux-sans/"
     mv "$work"/beonux-edition.ttf "$output/beonux-edition/"
     mv "$work"/*.ttf "$output/print/"
+    "${python[@]}" "$root/scripts/build-display-font.py" "$output/beonux-sans" "$output/beonux-display" --web "$output/web"
     "${python[@]}" "$root/scripts/build-mono-font.py" "$output/beonux-sans" "$output/beonux-sans-mono"
 }
 

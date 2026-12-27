@@ -1,4 +1,4 @@
-"""Shared Beonux type proportions and an idempotent migration for the original Display cuts."""
+"""Shared Beonux type proportions and an idempotent migration for the original lettering."""
 from math import isqrt
 from pathlib import Path
 
@@ -25,7 +25,7 @@ def script_metrics(font):
 
 
 if __name__ == "__main__":
-    display = Path(__file__).resolve().parents[1] / "fonts/beonux-display"
+    display = Path(__file__).resolve().parents[1] / "fonts/beonux-lettering"
     for path in sorted(display.iterdir()):
         if path.suffix in {".otf", ".ttf"}:
             font = TTFont(path, recalcTimestamp=False)

@@ -2,9 +2,12 @@
 import csv
 import subprocess
 import tempfile
+import unicodedata
 import unittest
 from pathlib import Path
 
+from fontTools.pens.areaPen import AreaPen
+from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,8 +51,96 @@ class TestFonts(unittest.TestCase):
             families = {"beonux-sans", "beonux-sans-mono", "beonux-sans-languages", "beonux-edition", "beonux-display"}
             self.assertEqual({p.name for p in (share / "fonts").iterdir()}, families)
             self.assertEqual({p.parent.name for p in (share / "licenses").rglob("OFL.txt")}, families)
-            self.assertEqual(len(list(share.rglob("*.ttf"))), 182)
-            self.assertEqual([p.name for p in (share / "fonts/beonux-display").iterdir()], ["beonux-display-variable.ttf"])
+            self.assertEqual(len(list(share.rglob("*.ttf"))), 183)
+            self.assertEqual({p.name for p in (share / "fonts/beonux-display").iterdir()},
+                             {"beonux-display.ttf", "beonux-display-italic.ttf"})
+
+    def test_display_can_take_the_place_of_beonux_sans(self):
+        """The same characters and the same widths, so that a title never breaks in another place."""
+        for ending in ("", "-italic"):
+            with (TTFont(FONTS / f"beonux-display/beonux-display{ending}.ttf") as display,
+                  TTFont(FONTS / f"beonux-sans/beonux-sans{ending}.ttf") as sans):
+                self.assertEqual(display.getBestCmap(), sans.getBestCmap())
+                for weight in (100, 400, 650, 900):
+                    ours = display.getGlyphSet(location={"wght": weight})
+                    theirs = sans.getGlyphSet(location={"wght": weight, "opsz": 32})
+                    for name in display.getBestCmap().values():
+                        self.assertAlmostEqual(ours[name].width, theirs[name].width, delta=1, msg=(weight, name))
+
+    def test_the_web_files_of_display_are_the_same_font(self):
+        """A website shows the letters that Lean checked."""
+        for ending in ("", "-italic"):
+            with (TTFont(FONTS / f"beonux-display/beonux-display{ending}.ttf") as font,
+                  TTFont(FONTS / f"web/beonux-display{ending}.woff2") as web):
+                self.assertEqual(web.getBestCmap(), font.getBestCmap())
+                self.assertEqual(web["hmtx"].metrics, font["hmtx"].metrics)
+                for name in font.getGlyphOrder():
+                    self.assertEqual(web["glyf"][name], font["glyf"][name], name)
+                    self.assertEqual(web["gvar"].variations.get(name), font["gvar"].variations.get(name), name)
+
+    def test_display_has_nine_named_weights(self):
+        """Every app lists all nine, and each is darker than the one before."""
+        names = ["Ultralight", "Thin", "Light", "Regular", "Medium", "Semibold", "Bold", "Heavy", "Black"]
+        for ending, last in (("", ""), ("-italic", " Italic")):
+            with TTFont(FONTS / f"beonux-display/beonux-display{ending}.ttf") as font:
+                found = [(font["name"].getDebugName(i.subfamilyNameID), i.coordinates) for i in font["fvar"].instances]
+                wanted = [((name + last).replace("Regular Italic", "Italic"), {"wght": step * 100})
+                          for step, name in enumerate(names, 1)]
+                self.assertEqual(found, wanted)
+                self.assertEqual(font["name"].getDebugName(1), "Beonux Display")
+                ink = []
+                for _, place in found:
+                    pen = AreaPen(font.getGlyphSet(location=place))
+                    for letter in "Hamburgefonstiv":
+                        pen.glyphSet[letter].draw(pen)
+                    ink.append(abs(pen.value))
+                steps = [dark / light for light, dark in zip(ink, ink[1:])]
+                self.assertGreater(min(steps), 1.07, steps)
+
+    def test_the_left_edge_of_every_letter_is_the_one_in_the_table(self):
+        """FreeType moves a letter whose edge is another one."""
+        for path in sorted((FONTS / "beonux-display").glob("*.ttf")):
+            with TTFont(path) as font:
+                wrong = [n for n in font.getGlyphOrder() if font["hmtx"][n][1] != getattr(font["glyf"][n], "xMin", 0)]
+                self.assertEqual(wrong, [], path.name)
+
+    def test_only_the_latin_x_of_display_is_open(self):
+        """X and x have four arms. The Greek and Cyrillic letters and the multiplication sign stay whole."""
+        for ending in ("", "-italic"):
+            with (TTFont(FONTS / f"beonux-display/beonux-display{ending}.ttf") as display,
+                  TTFont(FONTS / f"beonux-sans/beonux-sans{ending}.ttf") as sans):
+                counts = []
+                for font in (display, sans):
+                    pen = DecomposingRecordingPen(font.getGlyphSet())
+                    counts.append([])
+                    for char in "Xx\u03a7\u03c7\u0425\u0445\u00d7":
+                        pen.value = []
+                        pen.glyphSet[font.getBestCmap()[ord(char)]].draw(pen)
+                        counts[-1].append(sum(operation == "closePath" for operation, _ in pen.value))
+                self.assertEqual(counts[0][:2], [4, 4])
+                self.assertEqual(counts[0][2:], counts[1][2:])
+
+    def test_display_only_cuts_x_and_has_every_currency(self):
+        """The cut is our one signature: x and X, also with accents, and no other letter."""
+        for ending in ("", "-italic"):
+            with TTFont(FONTS / f"beonux-display/beonux-display{ending}.ttf") as font:
+                names, glyphs = font.getBestCmap(), font["glyf"]
+                arms = {names[ord("x")], names[ord("X")]}
+                cut = {code for code, name in names.items()
+                       if name in arms or glyphs[name].isComposite() and arms & set(glyphs[name].getComponentNames(glyphs))}
+                letters = {code for code in cut if unicodedata.category(chr(code)) in ("Lu", "Ll")}
+                self.assertEqual({unicodedata.normalize("NFD", chr(code))[0] for code in letters}, {"x", "X"})
+                self.assertTrue({ord(c) for c in "xX\u1e8a\u1e8b\u1e8c\u1e8d"} <= letters)
+                self.assertEqual([c for c in "$\u00a2\u00a3\u00a5\u20ac\u20b9\u20bd\u20a9\u20bf\u20ba\u20ab\u20b4\u20aa\u20a6" if ord(c) not in names], [])
+
+    def test_reading_text_keeps_its_proportions(self):
+        """The heights of Inter 4.1, on its grid of 2048, so that text set in Inter does not move."""
+        for path in sorted((FONTS / "beonux-sans").glob("beonux-sans*.ttf")):
+            with TTFont(path, lazy=True) as font:
+                self.assertEqual(font["head"].unitsPerEm, 2048)
+                self.assertEqual((font["OS/2"].sxHeight, font["OS/2"].sCapHeight), (1118, 1490), path.name)
+                lines = font["hhea"].ascent - font["hhea"].descent + font["hhea"].lineGap
+                self.assertAlmostEqual(lines / 2048, 1.21, places=2)
 
 
 if __name__ == "__main__":
