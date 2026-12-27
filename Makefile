@@ -3,7 +3,9 @@
 export PYTHONDONTWRITEBYTECODE := 1
 RUN ?= uv run --no-project --with fonttools==4.69.1 --with brotli==1.2.1 python
 DESTDIR ?=
-INSTALLED := beonux-sans beonux-sans-mono beonux-sans-languages
+INSTALLED := beonux-sans beonux-sans-mono beonux-sans-languages beonux-edition beonux-display
+# The variable font holds every weight, so its fixed cuts would only show the family twice.
+FILES = $(if $(filter beonux-display,$(1)),*-variable.ttf,*.ttf)
 
 check:
 	@python3 scripts/check-readme.py
@@ -31,8 +33,7 @@ fonts:
 	@python3 scripts/checksums.py
 
 install:
-	@for family in $(INSTALLED); do \
-		install -d "$(DESTDIR)/usr/share/fonts/$$family" "$(DESTDIR)/usr/share/licenses/$$family" && \
-		install -m644 fonts/$$family/*.ttf "$(DESTDIR)/usr/share/fonts/$$family/" && \
-		install -m644 fonts/$$family/OFL.txt "$(DESTDIR)/usr/share/licenses/$$family/OFL.txt" || exit 1; \
-	done
+	@$(foreach family,$(INSTALLED), \
+		install -d "$(DESTDIR)/usr/share/fonts/$(family)" "$(DESTDIR)/usr/share/licenses/$(family)" && \
+		install -m644 fonts/$(family)/$(call FILES,$(family)) "$(DESTDIR)/usr/share/fonts/$(family)/" && \
+		install -m644 fonts/$(family)/OFL.txt "$(DESTDIR)/usr/share/licenses/$(family)/OFL.txt" &&) true

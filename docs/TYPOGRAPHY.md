@@ -2,11 +2,12 @@
 
 Beonux Sans is the system face. Its upright and italic cuts use the optical-size and weight masters from Inter 4.1, with a tailed lowercase l and a spurred capital G selected for Beonux. The optical size changes from 14 to 32 points. Beonux redraws the Latin X and x with a detached upper-right arm. The terminal follows the italic’s slant and its opening grows in the small-text cuts. Accents sit over the same base drawing. Keep the multiplication sign and visually similar Greek and Cyrillic letters on their own skeletons. Both cuts support weights from 100 to 900.
 
-Beonux Edition carries the geometric brand lettering. Use the supplied vector wordmark for the logo. A product name within a sentence follows the type of the sentence.
+Beonux Edition carries the geometric brand lettering. Use the supplied vector wordmark for the logo. A product name within a sentence follows the type of the sentence. The system installs Edition, and large titles on the desktop use it. A title with a letter that Edition lacks is set in Beonux Sans as a whole, so that no title mixes two fonts.
 
 | Role | Family | Size / line height | Weight |
 | --- | --- | --- | --- |
 | Website title | Beonux Sans | 40 / 44 px on desktop, 32 / 36 px on phones | 600 |
+| Large title on the desktop | Beonux Edition | 29 px and above | 600–700 |
 | Reading text | Beonux Sans | 17 / 28 px on desktop, 16 / 26 px on phones | 400 |
 | Navigation and controls | Beonux Sans | 15 / 20 px on the website, theme sizes on the desktop | 500–550 |
 | Clock, time zone and small hints | Beonux Sans Caption | Theme small size | 400–600 |

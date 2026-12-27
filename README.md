@@ -118,7 +118,7 @@ Start with the [Beonux website](https://beonux.github.io/) for a desktop tour, o
 | [beonux-sans](fonts/beonux-sans) | Reading, controls and small labels, in Latin, Greek and Cyrillic | Inter 4.1 |
 | [beonux-sans-mono](fonts/beonux-sans-mono) | Terminals and code | Beonux Sans |
 | [beonux-sans-languages](fonts/beonux-sans-languages) | 170 fonts for other scripts, symbols and emoji | Noto |
-| [beonux-display](fonts/beonux-display) and [beonux-edition](fonts/beonux-edition) | Brand lettering, never installed with the system | Original drawings |
+| [beonux-display](fonts/beonux-display) and [beonux-edition](fonts/beonux-edition) | Brand lettering, for the large titles of the desktop | Original drawings |
 | [web](fonts/web) and [print](fonts/print) | WOFF2 files for websites and fixed cuts for documents | The fonts above |
 
 ---

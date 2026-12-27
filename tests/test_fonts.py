@@ -41,14 +41,15 @@ class TestFonts(unittest.TestCase):
                 self.assertEqual({font["hmtx"][name][0] for name in font.getBestCmap().values()}, {1229})
 
     def test_install_copies_only_the_system_fonts(self):
-        """Brand lettering, web and print files stay out of the system."""
+        """The brand lettering is part of the system. Web and print files stay out."""
         with tempfile.TemporaryDirectory() as stage:
             subprocess.run(["make", "-s", "install", f"DESTDIR={stage}"], cwd=ROOT, check=True)
             share = Path(stage) / "usr/share"
-            families = {"beonux-sans", "beonux-sans-mono", "beonux-sans-languages"}
+            families = {"beonux-sans", "beonux-sans-mono", "beonux-sans-languages", "beonux-edition", "beonux-display"}
             self.assertEqual({p.name for p in (share / "fonts").iterdir()}, families)
             self.assertEqual({p.parent.name for p in (share / "licenses").rglob("OFL.txt")}, families)
-            self.assertEqual(len(list(share.rglob("*.ttf"))), 180)
+            self.assertEqual(len(list(share.rglob("*.ttf"))), 182)
+            self.assertEqual([p.name for p in (share / "fonts/beonux-display").iterdir()], ["beonux-display-variable.ttf"])
 
 
 if __name__ == "__main__":
