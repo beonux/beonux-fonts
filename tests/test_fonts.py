@@ -53,7 +53,7 @@ class TestFonts(unittest.TestCase):
                         "beonux-serif"}
             self.assertEqual({p.name for p in (share / "fonts").iterdir()}, families)
             self.assertEqual({p.parent.name for p in (share / "licenses").rglob("OFL.txt")}, families)
-            self.assertEqual(len(list(share.rglob("*.ttf"))), 187)
+            self.assertEqual(len(list(share.rglob("*.ttf"))), 195)
             self.assertEqual({p.name for p in (share / "fonts/beonux-display").iterdir()},
                              {"beonux-display.ttf", "beonux-display-italic.ttf"})
 
