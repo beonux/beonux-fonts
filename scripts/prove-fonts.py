@@ -11,11 +11,13 @@ from pathlib import Path
 from display_facts import ROUND, openings, rounded_corners, source_of
 from fontTools.pens.boundsPen import BoundsPen
 from fontTools.ttLib import TTFont
+from serif_facts import line_of, serif_openings
 
 ROOT = Path(__file__).resolve().parents[1]
 FONTS = ROOT / "fonts"
 LANGUAGES = "beonux-sans-languages"
 DISPLAY = {"beonux-display.ttf", "beonux-display-italic.ttf"}
+SERIF = {"beonux-serif" + cut + slant + ".ttf" for cut in ("", "-display") for slant in ("", "-italic")}
 FORMATS = {".otf", ".ttf", ".woff2", ".woff"}
 
 
@@ -69,9 +71,17 @@ def display_statements(path):
             yield "goldenOpening " + " ".join(map(str, opening))
 
 
+def serif_statements(path):
+    """The line of Beonux Serif beside that of Beonux Sans, and the openings of the x in titles."""
+    with TTFont(path) as font, TTFont(FONTS / "beonux-sans/beonux-sans.ttf") as sans:
+        yield "sameLine " + " ".join(map(str, (*line_of(font), *line_of(sans))))
+        for opening in serif_openings(font) if "display" in path.name else ():
+            yield "goldenOpening " + " ".join(map(str, opening))
+
+
 def prove(directories, certificate=None):
     """Require the core inventory, reject divergent copies and kernel-check the extracted examples."""
-    required = DISPLAY | {"beonux-edition.ttf", "beonux-display-variable.ttf"}
+    required = DISPLAY | SERIF | {"beonux-edition.ttf", "beonux-display-variable.ttf"}
     required.update("beonux-display-" + w + ext for w, ext in itertools.product(
         ("light", "regular", "medium", "semibold", "bold"), (".otf", ".ttf")))
     required.update("beonux-sans" + role + slant + ".ttf" for role, slant in itertools.product(
@@ -89,7 +99,8 @@ def prove(directories, certificate=None):
         by_name[path.name] = digest
         if digest in checks:
             continue
-        checks[digest] = sorted(set(statements(path)).union(display_statements(path) if path.name in DISPLAY else ()))
+        checks[digest] = sorted({*statements(path), *(display_statements(path) if path.name in DISPLAY else ()),
+                                 *(serif_statements(path) if path.name in SERIF else ())})
     subprocess.run(["lake", "build", "BeonuxFontsProofs.Typography"], cwd=ROOT/"proofs", check=True)
     with tempfile.TemporaryDirectory() as tmp:
         proof = Path(tmp)/"FontMeasurements.lean"

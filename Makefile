@@ -3,7 +3,7 @@
 export PYTHONDONTWRITEBYTECODE := 1
 RUN ?= uv run --no-project --with fonttools==4.69.1 --with brotli==1.2.1 python
 DESTDIR ?=
-INSTALLED := beonux-sans beonux-sans-mono beonux-sans-languages beonux-edition beonux-display
+INSTALLED := beonux-sans beonux-sans-mono beonux-sans-languages beonux-edition beonux-display beonux-serif
 
 check:
 	@python3 scripts/check-diagrams.py

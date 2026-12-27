@@ -79,6 +79,18 @@ def goldenOpening (power stroke opening : Nat) : Bool :=
     1000000 * opening ≤ max (max a b) (26000 * 1000000) + 1000000 * 1000 ∧
     max (min a b) (26000 * 1000000) ≤ 1000000 * opening + 1000000 * 1000)
 
+/-- Two fonts have capitals of one height on lines of one height, whatever the size of their grids. -/
+def sameLine (em capital up down em' capital' up' down' : Nat) : Bool :=
+  decide (0 < em ∧ 0 < em' ∧ 0 < capital ∧ capital * em' = capital' * em ∧ up * em' = up' * em ∧ down * em' = down' * em)
+
+/-- Fonts that share a line can take each other's place, in both directions. -/
+theorem sameLine_symm {em c u d em' c' u' d' : Nat} (h : sameLine em c u d em' c' u' d' = true) :
+    sameLine em' c' u' d' em c u d = true := by
+  simp only [sameLine, decide_eq_true_eq] at h ⊢
+  obtain ⟨h₁, h₂, h₃, h₄, h₅, h₆⟩ := h
+  refine ⟨h₂, h₁, ?_, h₄.symm, h₅.symm, h₆.symm⟩
+  exact Nat.pos_of_mul_pos_right (h₄ ▸ Nat.mul_pos h₃ h₂)
+
 /-- Every basic Latin letter has a distinct mapped glyph, positive outline extents and advance. -/
 def latinCaseMetrics (distinct minWidth minHeight minAdvance : Nat) : Bool :=
   decide (distinct = 52 ∧ 0 < minWidth ∧ 0 < minHeight ∧ 0 < minAdvance)
