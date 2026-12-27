@@ -10,3 +10,4 @@ All notable changes to this project will be documented in this file.
 - Install the brand lettering with the system.
 - Give normal text a whole x. The cut belongs to titles, in Beonux Display and the brand lettering.
 - Draw Beonux Display, a face for titles in nine weights with italics. It has the characters and widths of Beonux Sans, fuller curves and an x with four arms, and Lean checks their proportions. The original lettering moves to `fonts/beonux-lettering`.
+- Follow standards v0.0.27. Diagrams say what they show, in light and dark, and a check keeps them so.

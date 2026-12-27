@@ -6,6 +6,7 @@ DESTDIR ?=
 INSTALLED := beonux-sans beonux-sans-mono beonux-sans-languages beonux-edition beonux-display
 
 check:
+	@python3 scripts/check-diagrams.py
 	@python3 scripts/check-readme.py
 	@python3 scripts/checksums.py --check
 	@bash -n scripts/build-all.sh
