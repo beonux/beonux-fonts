@@ -20,10 +20,10 @@ FILES |= {f"BeonuxSans-{cut}.ttf" for cut in ("Regular", "Bold", "SemiBold", "It
 def master(source, target):
     """Turn Beonux Sans back into what the build expects: names of Inter, its l and G, and no letter U+01C4."""
     labels = (ROOT / "docs/typography-labels.tsv").read_text(encoding="utf-8")
-    small(source, target, LETTERS + WORDS.replace("Ǆ", "") + re.sub(r"\s", " ", labels), ["l", "G", "one", "period"])
+    small(source, target, LETTERS + WORDS.replace("Ǆ", "") + re.sub(r"\s", " ", labels), ["l", "G", "one", "period", "colon.case", "rrthook"])
     font = TTFont(target, recalcTimestamp=False)
     for table in font["cmap"].tables:
-        table.cmap.update({ord("l"): "l", ord("G"): "G"})
+        table.cmap.update({ord("l"): "l", ord("G"): "G", 0xE092: "colon.case", 0xE05D: "rrthook"})
     for name in ("uni0425", "uni2179", "romanten"):
         for part in font["glyf"][name].components:
             part.glyphName = {"Chi": "X", "uni0445": "x"}.get(part.glyphName, part.glyphName)
@@ -119,6 +119,14 @@ class TestSans(unittest.TestCase):
         for name, own, other in (("uni0425", "Chi", "X"), ("romanten", "Chi", "X"), ("uni2179", "uni0445", "x")):
             self.assertEqual([part.glyphName for part in glyphs[name].components], [own])
             self.assertEqual(glyphs[own], glyphs[other])
+
+    def test_a_raised_colon_is_still_a_colon_in_a_pdf(self):
+        """It has no number of its own that a PDF could keep instead. A sign that nothing else names keeps its one."""
+        for name in ("beonux-sans.ttf", "BeonuxSans-Regular.ttf", "beonux-sans-compact-italic.ttf"):
+            font = self.built(name)
+            self.assertIn("colon.case", font.getGlyphOrder(), name)
+            private = {code: sign for code, sign in font.getBestCmap().items() if 0xE000 <= code <= 0xF8FF}
+            self.assertEqual(private, {0xE05D: "rrthook"}, name)
 
     def test_the_widths_of_small_text(self):
         """Caption is more open than the main size, Compact is narrower, and an accent moves with its letter."""
