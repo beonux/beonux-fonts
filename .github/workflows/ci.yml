@@ -27,6 +27,8 @@ jobs:
           python3 -m pip install --user --only-binary :all: --require-hashes -r .github/requirements-checks.txt
       - name: Check every font
         run: make test RUN=python3
+      - name: Enforce 100% Python line coverage
+        run: make coverage RUN=python3
 
   reproduce:
     name: Rebuild every font from source

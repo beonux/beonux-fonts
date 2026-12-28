@@ -1,4 +1,4 @@
-.PHONY: check test prove reproduce fonts install
+.PHONY: check test coverage prove reproduce fonts install
 
 export PYTHONDONTWRITEBYTECODE := 1
 RUN ?= uv run --no-project --with fonttools==4.69.1 --with brotli==1.2.1 python
@@ -14,6 +14,10 @@ check:
 
 test: check
 	@$(RUN) -m unittest discover -s tests
+
+# Runs the tests again, and fails if a line of a Python program never runs in one.
+coverage:
+	@$(RUN) scripts/coverage.py 100
 
 prove:
 	@PATH="$$HOME/.elan/bin:$$PATH" $(RUN) scripts/prove-fonts.py

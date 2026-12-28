@@ -215,5 +215,5 @@ def command():
     main(arguments.sans, arguments.output)
 
 
-if __name__ == "__main__":  # pragma: no cover, the tests call command()
+if __name__ == "__main__":
     command()

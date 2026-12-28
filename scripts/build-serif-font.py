@@ -128,5 +128,5 @@ def main():
     build(args.masters, args.output, args.web)
 
 
-if __name__ == "__main__":  # pragma: no cover, the tests call main()
+if __name__ == "__main__":
     main()

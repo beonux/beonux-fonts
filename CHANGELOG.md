@@ -13,3 +13,4 @@ All notable changes to this project will be documented in this file.
 - Add Beonux Serif for long reading and Beonux Serif Display for titles, each in eight weights with italics. They are adapted from Source Serif 4, their capitals and lines are as high as in Beonux Sans, and only the X and x of titles have four arms. Lean checks the line, the script sizes and the openings.
 - Give Beonux Sans Mono six weights with italics, from Light to Heavy. The four styles from before are unchanged.
 - Follow standards v0.0.27. Diagrams say what they show, in light and dark, and a check keeps them so.
+- Run every line of every Python program in a test. `make coverage` checks it, also in CI.

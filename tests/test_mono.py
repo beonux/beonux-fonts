@@ -11,6 +11,7 @@ from unittest import mock
 from fontTools.pens.areaPen import AreaPen
 from fontTools.subset import Options, Subsetter
 from fontTools.ttLib import TTFont
+from programs import start
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "fonts/beonux-sans-mono"
@@ -65,7 +66,7 @@ class TestBuild(unittest.TestCase):
     """The code, on a few letters of Beonux Sans."""
 
     def test_a_small_font_is_built(self):
-        """Letters with slabs, with an accent, a fraction, a space and a wide sign, all in one cell."""
+        """Letters with slabs, with an accent, a fraction, a space and a wide sign, all in one cell, in twelve styles."""
         module = builder()
         text = "HlIijȷrtfsémW%½0- 8"
         with tempfile.TemporaryDirectory() as folder:
@@ -85,6 +86,14 @@ class TestBuild(unittest.TestCase):
                     self.assertEqual({width for width, _ in font["hmtx"].metrics.values()}, {module.CELL})
                     self.assertLessEqual({ord(c) for c in text}, set(font.getBestCmap()))
                     self.assertEqual(font["OS/2"].usWeightClass, weight)
+            start("build-mono-font", small, Path(folder) / "all")
+            self.assertEqual({path.stem.partition("-")[2] for path in (Path(folder) / "all").iterdir()}, set(module.STYLES))
+            for path in output.iterdir():
+                self.assertEqual((Path(folder) / "all" / path.name).read_bytes(), path.read_bytes(), path.name)
+            for path in (Path(folder) / "all").iterdir():
+                with TTFont(path) as font, TTFont(FOLDER / path.name) as release:
+                    for code, name in font.getBestCmap().items():
+                        self.assertEqual(font["glyf"][name], release["glyf"][release.getBestCmap()[code]], (path.name, name))
 
     def test_box_lines_meet_squarely(self):
         """How far a rail runs past the centre, for a plain line, a crossing with one line and one with two."""

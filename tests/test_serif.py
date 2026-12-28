@@ -1,6 +1,7 @@
 """Beonux Serif: its names and licence, its place beside Beonux Sans, its x, and the code that builds it."""
 import importlib.util
 import itertools
+import shutil
 import sys
 import tempfile
 import unittest
@@ -13,6 +14,7 @@ from fontTools.pens.recordingPen import DecomposingRecordingPen
 from fontTools.subset import Options, Subsetter
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.scaleUpem import scale_upem
+from programs import start
 
 ROOT = Path(__file__).resolve().parents[1]
 FOLDER = ROOT / "fonts/beonux-serif"
@@ -185,6 +187,9 @@ class TestBuild(unittest.TestCase):
             with (mock.patch.object(self.module, "SOURCES", {False: ("changed.ttf", "0")}),
                   self.assertRaisesRegex(ValueError, "pinned")):
                 self.module.build(self.small, Path(folder))
+            shutil.copy(self.small / "changed.ttf", self.small / "SourceSerif4Variable-Roman.ttf")
+            with self.assertRaisesRegex(ValueError, "pinned Source Serif 4.005 master"):
+                start("build-serif-font", self.small, folder)
 
     def test_a_cut_that_misses_an_arm_is_refused(self):
         """A square is crossed once by a line through it, and not by one beside it."""
