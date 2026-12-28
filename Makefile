@@ -8,6 +8,7 @@ INSTALLED := beonux-sans beonux-sans-mono beonux-sans-languages beonux-edition b
 check:
 	@python3 scripts/check-diagrams.py
 	@python3 scripts/check-readme.py
+	@python3 scripts/check-name.py
 	@python3 scripts/checksums.py --check
 	@bash -n scripts/build-all.sh
 	@python3 -m unittest tests.test_sources
