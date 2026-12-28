@@ -25,7 +25,7 @@ class TestFonts(unittest.TestCase):
                 names = font["name"]
                 self.assertTrue(names.getDebugName(1).lower().startswith("beonux"), names.getDebugName(1))
                 self.assertIn("Open Font License", names.getDebugName(13))
-                self.assertIn("Copyright" if "Copyright" in names.getDebugName(0) else "(c)", names.getDebugName(0))
+                self.assertRegex(names.getDebugName(0), r"Copyright|\(c\)|©")
                 self.assertTrue((path.parent / "OFL.txt").is_file())
 
     def test_language_fonts_credit_their_source(self):
@@ -49,10 +49,11 @@ class TestFonts(unittest.TestCase):
         with tempfile.TemporaryDirectory() as stage:
             subprocess.run(["make", "-s", "install", f"DESTDIR={stage}"], cwd=ROOT, check=True)
             share = Path(stage) / "usr/share"
-            families = {"beonux-sans", "beonux-sans-mono", "beonux-sans-languages", "beonux-edition", "beonux-display"}
+            families = {"beonux-sans", "beonux-sans-mono", "beonux-sans-languages", "beonux-edition", "beonux-display",
+                        "beonux-serif"}
             self.assertEqual({p.name for p in (share / "fonts").iterdir()}, families)
             self.assertEqual({p.parent.name for p in (share / "licenses").rglob("OFL.txt")}, families)
-            self.assertEqual(len(list(share.rglob("*.ttf"))), 183)
+            self.assertEqual(len(list(share.rglob("*.ttf"))), 195)
             self.assertEqual({p.name for p in (share / "fonts/beonux-display").iterdir()},
                              {"beonux-display.ttf", "beonux-display-italic.ttf"})
 

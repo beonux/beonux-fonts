@@ -8,6 +8,7 @@ sources=$(cd "$1" && pwd)
 output=$(cd "$2" && pwd)
 read -ra python <<< "${RUN:-python3}"
 inter=https://raw.githubusercontent.com/rsms/inter/e3a3d4c57d5ecc01453a575621882a384c1995a3/docs/font-files
+source_serif=https://raw.githubusercontent.com/adobe-fonts/source-serif/2823e993c53fca27c5c8749f529b56a5a7c77b6b/VAR
 
 languages() {
     [[ -d "$sources/noto" ]] || {
@@ -34,9 +35,22 @@ brand() {
     "${python[@]}" "$root/scripts/build-mono-font.py" "$output/beonux-sans" "$output/beonux-sans-mono"
 }
 
+serif() {
+    mkdir -p "$sources/source-serif" "$output"/{beonux-serif,web}
+    # build-serif-font.py checks the digest of both files.
+    for file in SourceSerif4Variable-Roman SourceSerif4Variable-Italic; do
+        [[ -s "$sources/source-serif/$file.ttf" ]] ||
+            curl -fsSL --retry 5 --retry-all-errors --retry-delay 3 -o "$sources/source-serif/$file.ttf" "$source_serif/$file.ttf"
+    done
+    "${python[@]}" "$root/scripts/build-serif-font.py" "$sources/source-serif" "$output/beonux-serif" --web "$output/web"
+}
+
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 languages &
 first=$!
+serif &
+second=$!
 brand
 wait "$first"
+wait "$second"

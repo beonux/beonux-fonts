@@ -117,9 +117,10 @@ Start with the [Beonux website](https://beonux.com/) for a desktop tour, or read
 | Folder | What it is for | Adapted from |
 | :--- | :--- | :--- |
 | [beonux-sans](fonts/beonux-sans) | Reading, controls and small labels, in Latin, Greek and Cyrillic | Inter 4.1 |
-| [beonux-sans-mono](fonts/beonux-sans-mono) | Terminals and code | Beonux Sans |
+| [beonux-sans-mono](fonts/beonux-sans-mono) | Terminals and code, in six weights with italics | Beonux Sans |
 | [beonux-sans-languages](fonts/beonux-sans-languages) | 170 fonts for other scripts, symbols and emoji | Noto |
 | [beonux-display](fonts/beonux-display) | Titles, in nine weights with italics | Beonux Sans |
+| [beonux-serif](fonts/beonux-serif) | Long reading and quiet titles, in eight weights with italics | Source Serif 4 |
 | [beonux-edition](fonts/beonux-edition) and [beonux-lettering](fonts/beonux-lettering) | Brand lettering and the drawings it comes from | Original drawings |
 | [web](fonts/web) and [print](fonts/print) | WOFF2 files for websites and fixed cuts for documents | The fonts above |
 
@@ -139,7 +140,7 @@ Start with the [Beonux website](https://beonux.com/) for a desktop tour, or read
 
 | Measure | Result | Where it comes from |
 | :--- | ---: | :--- |
-| Fonts in this repository | 209 files | [SHA256SUMS](fonts/SHA256SUMS) |
+| Fonts in this repository | 225 files | [SHA256SUMS](fonts/SHA256SUMS) |
 | Language, symbol and emoji fonts | 97 MB | `make fonts` |
 
 ---

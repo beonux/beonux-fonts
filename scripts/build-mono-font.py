@@ -18,7 +18,11 @@ from fontTools.ttLib import TTFont
 from type_proportions import script_metrics
 
 CELL, EM, ASCENT, DESCENT = 1229, 2048, 2090, -610
-STYLES = {"Regular": (400, False), "Bold": (700, False), "Italic": (400, True), "BoldItalic": (700, True)}
+WEIGHTS = {"Light": 300, "Regular": 400, "Medium": 500, "Semibold": 600, "Bold": 700, "Heavy": 800}
+STYLES = {(name + "Italic" * italic).replace("RegularItalic", "Italic"): (weight, italic)
+          for italic in (False, True) for name, weight in WEIGHTS.items()}
+# The four styles that every app groups into one family. The others also get a family name of their own.
+GROUPED = {"Regular", "Bold", "Italic", "BoldItalic"}
 SLANT = tan(radians(9.4))
 WIDE, MIDDLE = 58, 640
 STRETCH = {"r": 1.24, "t": 1.28, "f": 1.28, "s": 1.1}
@@ -74,8 +78,6 @@ class Cut:
         base = self.base(name)
         advance = self.sets[self.weight][name].width if self.weight in self.sets else CELL
         box = bounds(self.draw(base if base in self.font["glyf"].glyphs else name, self.weight))
-        if box is None:
-            return 1
         ink = box[2] - box[0]
         letter = chr(code).isalpha() or chr(code).isdigit()
         factor = STRETCH.get(base, min(CELL / max(advance, 1), 1.12) if letter and base not in SLABS else 1)
@@ -149,6 +151,20 @@ class Cut:
                  ("closePath", []))]
 
 
+def style_names(source, style):
+    """The names of one style. Old apps know four styles in a family, so the others carry their weight in its name."""
+    label = style.replace("Italic", " Italic").strip()
+    names = {"copyright": source["name"].getDebugName(0), "familyName": "Beonux Sans Mono", "styleName": label,
+             "uniqueFontIdentifier": f"BeonuxSansMono-{style}-0.0.1", "fullName": f"Beonux Sans Mono {label}",
+             "version": "Version 0.0.1", "psName": f"BeonuxSansMono-{style}",
+             "licenseDescription": source["name"].getDebugName(13), "licenseInfoURL": source["name"].getDebugName(14)}
+    if style not in GROUPED:
+        names |= {"familyName": f"Beonux Sans Mono {label.removesuffix(' Italic')}",
+                  "styleName": "Italic" if style.endswith("Italic") else "Regular",
+                  "typographicFamily": "Beonux Sans Mono", "typographicSubfamily": label}
+    return names
+
+
 def build_style(source, style, output):
     """Write one static font with every character of the master plus the box drawings."""
     weight, italic = STYLES[style]
@@ -167,12 +183,7 @@ def build_style(source, style, output):
     table = builder.font["glyf"]
     builder.setupHorizontalMetrics({n: (CELL, getattr(table[n], "xMin", 0)) for n in glyphs})
     builder.setupHorizontalHeader(ascent=ASCENT, descent=DESCENT)
-    label = style.replace("BoldItalic", "Bold Italic")
-    builder.setupNameTable({"copyright": source["name"].getDebugName(0), "familyName": "Beonux Sans Mono",
-                            "styleName": label, "uniqueFontIdentifier": f"BeonuxSansMono-{style}-0.0.1",
-                            "fullName": f"Beonux Sans Mono {label}", "version": "Version 0.0.1",
-                            "psName": f"BeonuxSansMono-{style}", "licenseDescription": source["name"].getDebugName(13),
-                            "licenseInfoURL": source["name"].getDebugName(14)})
+    builder.setupNameTable(style_names(source, style))
     selection = (0x01 if italic else 0) | (0x20 if weight == 700 else 0) or 0x40
     builder.setupOS2(version=4, sTypoAscender=ASCENT, sTypoDescender=DESCENT, usWinAscent=ASCENT, usWinDescent=-DESCENT,
                      usWeightClass=weight, fsSelection=selection | 0x80, xAvgCharWidth=CELL,
@@ -188,16 +199,21 @@ def build_style(source, style, output):
 
 
 def main(sans, output):
-    """Build the four styles a terminal asks for."""
+    """Build six weights, upright and italic."""
     output.mkdir(parents=True, exist_ok=True)
     for style, (_, italic) in STYLES.items():
         name = "beonux-sans-italic.ttf" if italic else "beonux-sans.ttf"
         build_style(TTFont(sans / name), style, output)
 
 
-if __name__ == "__main__":
+def command():
+    """Read the folders from the command line."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("sans", type=Path)
     parser.add_argument("output", type=Path)
     arguments = parser.parse_args()
     main(arguments.sans, arguments.output)
+
+
+if __name__ == "__main__":
+    command()

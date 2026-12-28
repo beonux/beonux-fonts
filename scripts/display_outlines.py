@@ -130,9 +130,7 @@ def is_circle(ring):
 
 
 def middle(part):
-    """The point in the middle of a line or a quadratic curve."""
-    if len(part) == 2:
-        return tuple((a + b) / 2 for a, b in zip(*part))
+    """The point in the middle of a quadratic curve."""
     return tuple((a + 2 * b + c) / 4 for a, b, c in zip(*part))
 
 

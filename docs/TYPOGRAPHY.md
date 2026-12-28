@@ -75,6 +75,18 @@ The Linux proof uses fontconfig and Pango/Cairo to match 36 language or symbol s
 
 For physical acceptance, compare the clock, accented labels and the launcher on a 1080p panel at 100%, the Intel MacBook Air Retina panel at its usual scale, and a 4K panel at 150% and 200%. Drag Settings between displays, enlarge text to 150% and 200%, switch theme and inspect the cut, diacritics, wrap and focus at normal viewing distance. Record panel model, output scale, text scale and any clipping. This pass requires real displays.
 
+## Beonux Serif
+
+Beonux Serif is for long reading, such as an article or a book. Beonux Serif Display is for titles from 29 px. Both have eight weights, from Thin to Black, and a drawn italic. The size axis changes the drawing by itself: small text is sturdier, and large text is finer.
+
+Capitals are 1490 units high on a grid of 2048 and a line is 2478, the same as in Beonux Sans, so both can stand on one line. The small letters are 1094 high at 14 px, against 1118 in Beonux Sans.
+
+The X and x of titles have four arms, as in Beonux Display. The arms stand apart by the heavy stroke divided by φ³, or φ⁵ in the heaviest weight, and never by less than 26 units. Text keeps a whole x. Greek chi and the Cyrillic letter keep it in titles too.
+
+The outlines come from [Source Serif 4.005](https://github.com/adobe-fonts/source-serif/tree/2823e993c53fca27c5c8749f529b56a5a7c77b6b) by Adobe, under the SIL Open Font License. “Source” is a reserved name, so it appears only in the notices. [The builder](../scripts/build-serif-font.py) checks the digest of both source files.
+
+It covers Latin with Vietnamese, modern Greek and Cyrillic. Ancient Greek accents and all other scripts come from Beonux Sans and its language fonts.
+
 ## Build Beonux Edition
 
 The master is the original [lettering as a variable font](../fonts/beonux-lettering/beonux-display-variable.ttf). The [Edition drawing and build source](../scripts/build-edition-font.py) defines new glyphs, their positions, the weight masters and optical kerning.

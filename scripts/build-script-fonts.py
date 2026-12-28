@@ -80,7 +80,8 @@ def fetch(folder):
 
 def keep_own_characters(font, family):
     """Drop what Beonux Sans already draws."""
-    drawn = set(TTFont(SANS, lazy=True).getBestCmap()) - SHARED
+    with TTFont(SANS, lazy=True) as sans:
+        drawn = set(sans.getBestCmap()) - SHARED
     if family.split()[-1] in EAST_ASIAN:
         drawn -= FULL_WIDTH
     if family.endswith(" Extended"):
