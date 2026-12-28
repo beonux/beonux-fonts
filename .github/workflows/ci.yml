@@ -28,7 +28,7 @@ jobs:
       - name: Check every font
         run: make test RUN=python3
       - name: Enforce 100% Python line coverage
-        run: make coverage RUN=python3
+        run: make coverage bench RUN=python3
 
   reproduce:
     name: Rebuild every font from source
