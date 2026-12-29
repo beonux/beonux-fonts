@@ -27,7 +27,7 @@ class TestBuild(unittest.TestCase):
                     self.assertEqual(ours["hmtx"][name], release["hmtx"][name], (ending, name))
                     self.assertEqual(ours["gvar"].variations[name], release["gvar"].variations[name], (ending, name))
 
-    def test_names_and_website_files(self):
+    def test_display_credits_inter_and_a_website_gets_the_same_letters(self):
         """The credit to Inter stays, its name does not, and a website gets the same letters."""
         for ending in ENDINGS:
             with (TTFont(self.fonts / f"beonux-display/beonux-display{ending}.ttf") as font,

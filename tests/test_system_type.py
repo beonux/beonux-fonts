@@ -34,7 +34,7 @@ class TestSystemType(unittest.TestCase):
         cases = "\n".join(f'*:lang={lang}:*) echo "Beonux Sans {name}" ;;' for lang, name in fallback.items())
         stand_in(self.tools, "fc-match", f'case "$3" in\n{cases}\n*) echo "${{3%%:*}}" ;;\nesac')
 
-    def test_the_report(self):
+    def test_the_report_counts_every_sample_and_sheet(self):
         """Every sample in three families, and one sheet for each scale and theme."""
         said = start("proof-system-type", self.output)
         self.assertEqual(said, "108 family/locale checks; 10 raster sheets\n")

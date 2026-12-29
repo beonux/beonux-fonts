@@ -10,7 +10,7 @@ from programs import FONTS, start
 class TestBench(unittest.TestCase):
     """On a small tree, so that no time of a real run matters."""
 
-    def test_a_line_for_each_family(self):
+    def test_each_family_gets_one_line(self):
         """With the number of fonts and how much room they take."""
         with tempfile.TemporaryDirectory() as folder:
             for name in ("beonux-edition", "empty"):

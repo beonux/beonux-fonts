@@ -66,7 +66,7 @@ class TestSerif(unittest.TestCase):
                     moved = {r.ValueTag for r in font["MVAR"].table.ValueRecord} & {"hasc", "hdsc", "hlgp", "hcla", "hcld"}
                     self.assertEqual(moved, set())
 
-    def test_eight_named_weights(self):
+    def test_eight_weights_have_names_and_grow_darker(self):
         """Every app lists them, and each is darker than the one before."""
         for cut, ending in itertools.product(("", "-display"), ENDINGS):
             with self.subTest(cut + ending), TTFont(FOLDER / f"beonux-serif{cut}{ending}.ttf") as font:
@@ -104,14 +104,14 @@ class TestSerif(unittest.TestCase):
                         found = serif_outlines.opening_of(serif_outlines.on_grid(arms))
                         self.assertGreaterEqual(found, 25, (ending, name, weight, size))
 
-    def test_letters_of_european_languages_and_currencies(self):
+    def test_the_serif_has_every_european_letter_and_currency(self):
         """A page in any of them needs no second font."""
         letters = "ÀÆÇÐÉÑÖØŒÞßẞĄČĎĘĞĦŁŇŐŘŞŤŮŴŶŹΑΩαωάώЂЇЉЎАЯаяёџ" + "$¢£¥€₹₽₩₿₺₫₴₦" + "“”„‘’«»–—…№½⅓→"
         for path in FOLDER.glob("*.ttf"):
             with TTFont(path) as font:
                 self.assertEqual([c for c in letters if ord(c) not in font.getBestCmap()], [], path.name)
 
-    def test_the_left_edge_of_every_letter_is_the_one_in_the_table(self):
+    def test_the_left_edge_of_every_serif_letter_is_the_one_in_the_table(self):
         """FreeType moves a letter whose edge is another one."""
         for path in FOLDER.glob("*.ttf"):
             with TTFont(path) as font:
@@ -155,7 +155,7 @@ class TestBuild(unittest.TestCase):
         with cls.sources:
             cls.module.build(cls.small, cls.output, cls.web)
 
-    def test_every_file_is_built(self):
+    def test_every_serif_file_is_built(self):
         """Four fonts, and four for websites, with capitals as high as in Beonux Sans."""
         self.assertEqual(sorted(p.stem for p in self.output.iterdir()), sorted(p.stem for p in self.web.iterdir()))
         self.assertEqual(len(list(self.output.iterdir())), 4)
