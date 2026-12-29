@@ -28,6 +28,14 @@ class TestFonts(unittest.TestCase):
                 self.assertRegex(names.getDebugName(0), r"Copyright|\(c\)|©")
                 self.assertTrue((path.parent / "OFL.txt").is_file())
 
+    def test_the_name_beonux_is_reserved(self):
+        """A changed copy of a font needs a name of its own. Each licence says so above its terms, for each work of ours."""
+        for path in (ROOT / "fonts").glob("*/OFL.txt"):
+            ours = [line for line in path.read_text(encoding="utf-8").splitlines() if "Beonux Project Authors" in line]
+            self.assertTrue(ours, path)
+            for line in ours:
+                self.assertTrue(line.endswith("with Reserved Font Name 'Beonux'."), f"{path}: {line}")
+
     def test_language_fonts_credit_their_source(self):
         """Each one says which design it comes from, under the name in the list."""
         with (ROOT / "scripts/script-fonts.tsv").open(encoding="utf-8", newline="") as table:

@@ -8,7 +8,7 @@ Copyright 2022 The Noto Project Authors (https://github.com/notofonts)
 Copyright 2023 The Noto Project Authors (https://github.com/notofonts)
 Copyright 2024 The Noto Project Authors (https://github.com/notofonts)
 Copyright 2025 The Noto Project Authors (https://github.com/notofonts)
-Beonux Sans modifications copyright 2026 The beonux Project Authors.
+Beonux Sans modifications copyright 2026 The Beonux Project Authors, with Reserved Font Name 'Beonux'.
 Each font names its own authors in its copyright record.
 
 This Font Software is licensed under the SIL Open Font License, Version 1.1.
