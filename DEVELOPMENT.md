@@ -7,6 +7,7 @@ You need [uv](https://docs.astral.sh/uv/) and Git. `make prove` also needs the L
 | `make check` | Checks the README, the checksums and the list of sources. |
 | `make test` | Opens every font and checks its name, credit, licence and characters. |
 | `make coverage` | Fails if a line of a Python program in `scripts/` never runs in a test. |
+| `make bench` | Shows how much room each family takes, and how long one font needs to open. |
 | `make prove` | Checks the measurements of every font with Lean. |
 | `make reproduce` | Rebuilds every font from its public source and compares it byte for byte. |
 | `make fonts` | Rebuilds every font and replaces the files in `fonts/`. |

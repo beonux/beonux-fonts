@@ -1,4 +1,4 @@
-.PHONY: check test coverage prove reproduce fonts install
+.PHONY: check test coverage bench prove reproduce fonts install
 
 export PYTHONDONTWRITEBYTECODE := 1
 RUN ?= uv run --no-project --with fonttools==4.69.1 --with brotli==1.2.1 python
@@ -8,6 +8,7 @@ INSTALLED := beonux-sans beonux-sans-mono beonux-sans-languages beonux-edition b
 check:
 	@python3 scripts/check-diagrams.py
 	@python3 scripts/check-readme.py
+	@python3 scripts/check-name.py
 	@python3 scripts/checksums.py --check
 	@bash -n scripts/build-all.sh
 	@python3 -m unittest tests.test_sources
@@ -18,6 +19,10 @@ test: check
 # Runs the tests again, and fails if a line of a Python program never runs in one.
 coverage:
 	@$(RUN) scripts/coverage.py 100
+
+# How much room each family takes, and how long one font needs to open.
+bench:
+	@$(RUN) scripts/bench.py
 
 prove:
 	@PATH="$$HOME/.elan/bin:$$PATH" $(RUN) scripts/prove-fonts.py

@@ -4,6 +4,7 @@ from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
 
+from fontTools.agl import toUnicode
 from fontTools.ttLib import TTFont
 from fontTools.varLib.instancer import instantiateVariableFont
 from sans_outlines import (
@@ -47,6 +48,24 @@ def select_letterforms(font):
             table.cmap = {code: alternates.get(name, name) for code, name in table.cmap.items()}
 
 
+def is_private(text):
+    """Whether a character has no agreed meaning: its number is for private use."""
+    return any(0xE000 <= ord(char) <= 0xF8FF for char in text)
+
+
+def drop_private_numbers(font):
+    """Take the private number from every sign whose name says which character it is.
+
+    Inter gives its alternates, such as the raised colon, a number of their own. A program that writes a PDF
+    keeps that number in place of the colon, so the copied text and a screen reader lose the sign.
+    """
+    for table in font["cmap"].tables:
+        named = {code: toUnicode(name) for code, name in table.cmap.items() if is_private(chr(code))}
+        for code, text in named.items():
+            if text and not is_private(text):
+                del table.cmap[code]
+
+
 def build(masters, output):
     """Preserve both variable axes and issue optical-size-specific cuts for print."""
     output.mkdir(parents=True, exist_ok=True)
@@ -60,6 +79,7 @@ def build(masters, output):
         complete_digraph(font)
         preserve_script_forms(font)
         select_letterforms(font)
+        drop_private_numbers(font)
         caption = deepcopy(font)
         for face, small in ((font, False), (caption, True)):
             for glyph in ("R", "e", "a", "G.1", "one", "period"):
