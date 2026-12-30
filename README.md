@@ -15,6 +15,7 @@
   <a href="https://github.com/beonux/beonux-fonts/tree/main"><img src="https://img.shields.io/badge/source-v0.0.1-fc8d62?style=for-the-badge&amp;logo=github" alt="Source v0.0.1" height="28" /></a>
   <a href="DEVELOPMENT.md"><img src="https://img.shields.io/badge/docs-guide-4349C8?style=for-the-badge&amp;labelColor=555555&amp;logo=readthedocs" alt="Docs" height="28" /></a>
   <a href="https://scorecard.dev/viewer/?uri=github.com/beonux/beonux-fonts"><img src="https://img.shields.io/ossf-scorecard/github.com/beonux/beonux-fonts?style=for-the-badge&amp;label=OpenSSF%20Scorecard&amp;logo=openssf" alt="OpenSSF Scorecard" height="28" /></a>
+  <a href="https://www.bestpractices.dev/projects/19063"><img src="https://img.shields.io/cii/percentage/19063?style=for-the-badge&amp;label=OpenSSF%20Best%20Practices&amp;logo=openssf" alt="OpenSSF Best Practices" height="28" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-OFL--1.1-blue.svg?style=for-the-badge" alt="Font licence: OFL-1.1" height="28" /></a>
   <a href="#requirements"><img src="https://img.shields.io/badge/Python-93450a.svg?style=for-the-badge&amp;logo=python" alt="Python" height="28" /></a>
 </p>
