@@ -190,7 +190,6 @@ fc-match "Beonux Sans:lang=ja"
 ## When not to use beonux-fonts
 
 - **Rare Chinese characters.** About 68,000 rarely used ideographs are missing.
-- **Many weights of the terminal font.** Beonux Sans Mono comes in Regular, Bold, Italic and Bold Italic.
 - **Italics outside Latin, Greek and Cyrillic.** The language fonts are upright.
 
 ---
