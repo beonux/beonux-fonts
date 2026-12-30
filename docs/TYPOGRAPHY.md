@@ -35,7 +35,7 @@ Distribute upright and italic for Sans, Caption and Compact as TrueType for the 
 
 ## Build Beonux Sans Mono
 
-Beonux Sans Mono is the fixed-width cut for terminals and code, in Regular, Bold, Italic and Bold Italic. Every character fills one 1229-unit cell. A letter takes its heights from the wanted weight and its widths from a heavier or lighter one, so narrowed stems keep their thickness. Slabs carry i, j, l and I across the cell, and zero is slashed. Lines and blocks from U+2500 to U+259F are drawn to join between cells.
+Beonux Sans Mono is the fixed-width cut for terminals and code, in six weights with italics: Light, Regular, Medium, Semibold, Bold and Heavy. Every character fills one 1229-unit cell. A letter takes its heights from the wanted weight and its widths from a heavier or lighter one, so narrowed stems keep their thickness. Slabs carry i, j, l and I across the cell, and zero is slashed. Lines and blocks from U+2500 to U+259F are drawn to join between cells.
 
 ```sh
 uv run --no-project --with fonttools==4.69.1 --with brotli==1.2.1 python scripts/build-mono-font.py fonts/beonux-sans /tmp/beonux-sans-mono
