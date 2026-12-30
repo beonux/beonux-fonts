@@ -15,4 +15,5 @@ All notable changes to this project will be documented in this file.
 - Give Beonux Sans Mono six weights with italics, from Light to Heavy. The four styles from before are unchanged.
 - Follow standards v0.0.27. Diagrams say what they show, in light and dark, and a check keeps them so.
 - Run every line of every Python program in a test. `make coverage` checks it, also in CI.
+- Fuzz the program that measures a font for Lean: whatever the font, only known rules with whole numbers come out. ClusterFuzzLite runs it on every pull request and each night.
 - Time every family with `make bench`.
