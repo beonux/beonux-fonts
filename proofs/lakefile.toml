@@ -1,0 +1,6 @@
+name = "beonuxfontsproofs"
+version = "0.0.1"
+defaultTargets = ["BeonuxFontsProofs"]
+
+[[lean_lib]]
+name = "BeonuxFontsProofs"
