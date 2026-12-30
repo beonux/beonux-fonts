@@ -1,0 +1,24 @@
+# SPDX-License-Identifier: OFL-1.1
+cff-version: 1.2.0
+title: beonux-fonts
+message: >-
+  If you refer to beonux-fonts in research or writing, please cite it
+  with these details.
+type: software
+authors:
+  - given-names: Sebastien
+    family-names: Rousseau
+    email: sebastienrousseau@users.noreply.github.com
+repository-code: https://github.com/beonux/beonux-fonts
+url: https://github.com/beonux/beonux-fonts
+abstract: >-
+  The Beonux type family. Beonux Sans is adapted from Inter, Beonux Serif
+  from Source Serif 4, and the fonts for other languages from Noto.
+keywords:
+  - fonts
+  - typography
+  - open-font-license
+  - fonttools
+  - beonux
+license: OFL-1.1
+version: 0.0.1
