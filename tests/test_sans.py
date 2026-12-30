@@ -99,7 +99,7 @@ class TestSans(unittest.TestCase):
             self.assertEqual([r.toUnicode() for r in names.names if r.nameID != 0 and "Inter" in r.toUnicode()
                               and r.nameID >= 256], [], name)
 
-    def test_the_axes_of_each_size(self):
+    def test_each_size_has_the_axes_it_needs(self):
         """The main font keeps both, the companions their weight, and a cut for print has none."""
         for name, axes in (("beonux-sans.ttf", {"opsz", "wght"}), ("beonux-sans-caption.ttf", {"wght"})):
             self.assertEqual({axis.axisTag for axis in self.built(name)["fvar"].axes}, axes)
@@ -108,7 +108,7 @@ class TestSans(unittest.TestCase):
             self.assertNotIn("fvar", font)
             self.assertEqual(font["OS/2"].usWeightClass, weight)
 
-    def test_the_letterforms(self):
+    def test_letters_that_look_alike_have_their_own_drawing(self):
         """l has a tail and G a spur. The letters that only look like an X have a drawing of their own."""
         font = self.built("beonux-sans.ttf")
         names, glyphs = font.getBestCmap(), font["glyf"]
@@ -128,7 +128,7 @@ class TestSans(unittest.TestCase):
             private = {code: sign for code, sign in font.getBestCmap().items() if 0xE000 <= code <= 0xF8FF}
             self.assertEqual(private, {0xE05D: "rrthook"}, name)
 
-    def test_the_widths_of_small_text(self):
+    def test_small_text_is_wider_and_compact_text_narrower(self):
         """Caption is more open than the main size, Compact is narrower, and an accent moves with its letter."""
         plain, caption, compact = (self.built(f"beonux-sans{role}.ttf") for role in ("", "-caption", "-compact"))
         for name in ("a", "H", "M"):

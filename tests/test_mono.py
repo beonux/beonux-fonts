@@ -33,7 +33,7 @@ def builder():
 class TestMono(unittest.TestCase):
     """What a person sees in a terminal and in a font menu."""
 
-    def test_six_weights_with_italics(self):
+    def test_six_weights_have_italics_and_grow_darker(self):
         """Each has its own name and number, all in one family, and each is darker than the one before."""
         for italic in (False, True):
             ink = []

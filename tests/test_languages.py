@@ -133,7 +133,7 @@ class TestLanguages(unittest.TestCase):
         for family in ("Beonux Sans JP", "Beonux Sans Emoji"):
             self.assertEqual(self.built(family)["head"].unitsPerEm, 1000)
 
-    def test_names_and_credit(self):
+    def test_a_language_font_has_our_name_and_credits_its_source(self):
         """The font is ours by name, and says whose design it is. The mark of Google goes."""
         font = self.built("Beonux Sans Bamum")
         names = font["name"]
