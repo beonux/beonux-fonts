@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- `make install` takes a `PREFIX`, `make uninstall` removes what it wrote, and a [page](docs/packaging.md) is for those who package the fonts.
 - Reserve the font name Beonux. Everyone may change the fonts and share them, under another name.
 - Bring every Beonux font into one repository: Beonux Sans, Beonux Sans Mono, 170 language, symbol and emoji fonts, and the brand lettering with Beonux Edition.
 - Rebuild every font from its public source and compare it byte for byte. The brand lettering is original artwork and has no outside source.

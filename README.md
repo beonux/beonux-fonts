@@ -67,6 +67,8 @@ git clone --depth 1 --branch feat/v0.0.1 https://github.com/beonux/beonux-fonts.
 cd beonux-fonts
 ```
 
+On Linux, `sudo make install PREFIX=/usr/local` puts the six families of the system in place, and `sudo make uninstall PREFIX=/usr/local` takes them away. [Packaging](docs/packaging.md) is for those who bring them to a distribution.
+
 ---
 
 ## Requirements
@@ -218,6 +220,7 @@ Every outside design is pinned to a commit and a SHA-256 digest, and the build s
 ## Documentation
 
 - [Typography guide](docs/TYPOGRAPHY.md)
+- [Packaging](docs/packaging.md): for the maintainers of a distribution
 - [Development](DEVELOPMENT.md)
 - [Contributing](CONTRIBUTING.md)
 - [List of language sources](scripts/script-fonts.tsv)

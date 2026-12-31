@@ -1,8 +1,9 @@
-.PHONY: check test coverage bench prove reproduce fonts install complexity
+.PHONY: check test coverage bench prove reproduce fonts install uninstall complexity
 
 export PYTHONDONTWRITEBYTECODE := 1
 RUN ?= uv run --no-project --with fonttools==4.69.1 --with brotli==1.2.1 python
 DESTDIR ?=
+PREFIX ?= /usr
 INSTALLED := beonux-sans beonux-sans-mono beonux-sans-languages beonux-edition beonux-display beonux-serif
 
 check:
@@ -45,9 +46,16 @@ fonts:
 
 install:
 	@$(foreach family,$(INSTALLED), \
-		install -d "$(DESTDIR)/usr/share/fonts/$(family)" "$(DESTDIR)/usr/share/licenses/$(family)" && \
-		install -m644 fonts/$(family)/*.ttf "$(DESTDIR)/usr/share/fonts/$(family)/" && \
-		install -m644 fonts/$(family)/OFL.txt "$(DESTDIR)/usr/share/licenses/$(family)/OFL.txt" &&) true
+		install -d "$(DESTDIR)$(PREFIX)/share/fonts/$(family)" "$(DESTDIR)$(PREFIX)/share/licenses/$(family)" && \
+		install -m644 fonts/$(family)/*.ttf "$(DESTDIR)$(PREFIX)/share/fonts/$(family)/" && \
+		install -m644 fonts/$(family)/OFL.txt "$(DESTDIR)$(PREFIX)/share/licenses/$(family)/OFL.txt" &&) true
+
+# Only what `make install` put there, and the folders once they are empty.
+uninstall:
+	@$(foreach file,$(foreach family,$(INSTALLED),$(patsubst fonts/%,share/fonts/%,$(wildcard fonts/$(family)/*.ttf)) share/licenses/$(family)/OFL.txt), \
+		rm -f "$(DESTDIR)$(PREFIX)/$(file)";)
+	@$(foreach family,$(INSTALLED), \
+		rmdir "$(DESTDIR)$(PREFIX)/share/fonts/$(family)" "$(DESTDIR)$(PREFIX)/share/licenses/$(family)" 2>/dev/null || true;)
 
 # It needs rust-code-analysis-cli 0.0.25.
 complexity:

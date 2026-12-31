@@ -65,6 +65,18 @@ class TestFonts(unittest.TestCase):
             self.assertEqual({p.name for p in (share / "fonts/beonux-display").iterdir()},
                              {"beonux-display.ttf", "beonux-display-italic.ttf"})
 
+    def test_every_installed_font_goes_away_again(self):
+        """A file of somebody else in the same place stays."""
+        with tempfile.TemporaryDirectory() as stage:
+            theirs = Path(stage) / "usr/local/share/fonts/theirs.ttf"
+            theirs.parent.mkdir(parents=True)
+            theirs.write_text("theirs")
+            for word in ("install", "uninstall"):
+                subprocess.run(["make", "-s", word, f"DESTDIR={stage}", "PREFIX=/usr/local"], cwd=ROOT, check=True)
+                files = [path for path in Path(stage).rglob("*") if path.is_file()]
+                self.assertEqual(len(files) == 1, word == "uninstall")
+            self.assertEqual(files, [theirs])
+
     def test_display_can_take_the_place_of_beonux_sans(self):
         """The same characters and the same widths, so that a title never breaks in another place."""
         for ending in ("", "-italic"):
