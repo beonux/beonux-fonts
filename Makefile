@@ -1,4 +1,4 @@
-.PHONY: check test coverage bench prove reproduce fonts install
+.PHONY: check test coverage bench prove reproduce fonts install complexity
 
 export PYTHONDONTWRITEBYTECODE := 1
 RUN ?= uv run --no-project --with fonttools==4.69.1 --with brotli==1.2.1 python
@@ -48,3 +48,7 @@ install:
 		install -d "$(DESTDIR)/usr/share/fonts/$(family)" "$(DESTDIR)/usr/share/licenses/$(family)" && \
 		install -m644 fonts/$(family)/*.ttf "$(DESTDIR)/usr/share/fonts/$(family)/" && \
 		install -m644 fonts/$(family)/OFL.txt "$(DESTDIR)/usr/share/licenses/$(family)/OFL.txt" &&) true
+
+# It needs rust-code-analysis-cli 0.0.25.
+complexity:
+	@python3 -I scripts/complexity_check.py
