@@ -67,7 +67,7 @@ git clone --depth 1 https://github.com/beonux/beonux-fonts.git
 cd beonux-fonts
 ```
 
-To use them in a document, a design or on a website, read [Use the fonts](docs/USER-MANUAL.md).
+To use them in a document, a design or on a website, read [Use the fonts](docs/USER-MANUAL.md). It is also [in the Beonux handbook](https://docs.beonux.com/manuals/fonts/) from release 0.0.1 on.
 
 On Linux, `sudo make install PREFIX=/usr/local` puts the six families of the system in place, and `sudo make uninstall PREFIX=/usr/local` takes them away. [Packaging](docs/packaging.md) is for those who bring them to a distribution.
 
