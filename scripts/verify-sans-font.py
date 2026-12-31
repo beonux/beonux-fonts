@@ -16,44 +16,60 @@ def shape(path, text, axes, features="kern"):
                       "--output-format=json", "--variations=" + axes, "--features=" + features], text=True))
 
 
-def verify(masters, built):
-    """Test both cases and accents at all weight extremes and optical endpoints."""
-    cases = ("BEONUX", "Beonux", "beonux", "XENON", "Xenon", "xenon", "LINUX", "Linux", "linux",
-             "ẊÉNON", "Ẋénon", "ẋénon", "Ẍ", "ẍ", "Ǆ", "ǅ", "ǆ", "Ǉǈǉ", "Ǌǋǌ", "Ǳǲǳ",
-             "AXA", "Xe", "xylophone", "IJsselmeer", "İstanbul")
-    checks = 0
-    for italic in (False, True):
-        source_file = masters / ("InterVariable-Italic.woff2" if italic else "InterVariable.woff2")
-        source = TTFont(source_file)
-        for role in ("", "-caption", "-compact"):
-            path = built / ("beonux-sans" + role + ("-italic" if italic else "") + ".ttf")
-            font = TTFont(path)
-            assert font.getBestCmap()[ord("×")] == "multiply"
-            for weight in (100, 400, 600, 900):
-                for size in ((14,) if role else (14, 23, 32)):
-                    axes = f"wght={weight},opsz={size}"
-                    gs = font.getGlyphSet(location={"wght": weight, **({} if role else {"opsz": size})})
-                    for word in cases:
-                        normal = shape(path, word, axes)
-                        assert normal == shape(path, unicodedata.normalize("NFD", word), axes), (path, axes, word)
-                        assert all(g["g"] != ".notdef" for g in normal)
-                    widths = {sum(g["ax"] for g in shape(path, s, axes, "tnum")) for s in ("11:11", "20:08", "88:88")}
-                    assert len(widths) == 1, (path, axes, widths)
-                    # x is whole in reading text, in every script. Only Beonux Display cuts it.
-                    ref = source.getGlyphSet(location={"wght": weight, "opsz": size})
-                    for char in "XxΧХх×":
-                        glyph = font.getBestCmap()[ord(char)]
-                        a, b = DecomposingRecordingPen(gs), DecomposingRecordingPen(ref)
-                        gs[glyph].draw(a)
-                        ref[glyph].draw(b)
-                        assert len(a.value) == len(b.value)
-                        for (u, pa), (v, pb) in zip(a.value, b.value):
-                            assert u == v and len(pa) == len(pb)
-                            assert all(abs(i-j) <= 1.1 for aa,bb in zip(pa,pb) for i,j in zip(aa,bb)), (path, char, axes)
-                    checks += 1
-    print(f"{checks} style, weight and optical-size combinations passed")
-    standard = built / "beonux-sans.ttf"
-    compact = built / "beonux-sans-compact.ttf"
+WORDS = ("BEONUX", "Beonux", "beonux", "XENON", "Xenon", "xenon", "LINUX", "Linux", "linux",
+         "ẊÉNON", "Ẋénon", "ẋénon", "Ẍ", "ẍ", "Ǆ", "ǅ", "ǆ", "Ǉǈǉ", "Ǌǋǌ", "Ǳǲǳ",
+         "AXA", "Xe", "xylophone", "IJsselmeer", "İstanbul")
+
+
+def check_words(path, axes):
+    """Each word looks the same with whole and with composed accents, and lacks no letter."""
+    for word in WORDS:
+        normal = shape(path, word, axes)
+        assert normal == shape(path, unicodedata.normalize("NFD", word), axes), (path, axes, word)
+        assert all(g["g"] != ".notdef" for g in normal)
+
+
+def check_figures(path, axes):
+    """Figures of one width make times of one width."""
+    widths = {sum(g["ax"] for g in shape(path, s, axes, "tnum")) for s in ("11:11", "20:08", "88:88")}
+    assert len(widths) == 1, (path, axes, widths)
+
+
+def drawn(glyphs, name):
+    """The steps that draw a glyph."""
+    pen = DecomposingRecordingPen(glyphs)
+    glyphs[name].draw(pen)
+    return pen.value
+
+
+def check_x(built, source, names):
+    """The x is whole in reading text, in every script. Only Beonux Display cuts it."""
+    for char in "XxΧХх×":
+        ours, theirs = drawn(built, names[ord(char)]), drawn(source, names[ord(char)])
+        assert len(ours) == len(theirs)
+        for (step, points), (other, expected) in zip(ours, theirs):
+            assert step == other and len(points) == len(expected)
+            moved = [abs(i - j) for one, two in zip(points, expected) for i, j in zip(one, two)]
+            assert max(moved, default=0) <= 1.1, (char, step)
+
+
+def check_face(path, source, role):
+    """One file at each extreme of weight and size. Returns how many there were."""
+    font = TTFont(path)
+    names = font.getBestCmap()
+    assert names[ord("×")] == "multiply"
+    places = [(weight, size) for weight in (100, 400, 600, 900) for size in ((14,) if role else (14, 23, 32))]
+    for weight, size in places:
+        axes = f"wght={weight},opsz={size}"
+        check_words(path, axes)
+        check_figures(path, axes)
+        built = font.getGlyphSet(location={"wght": weight, **({} if role else {"opsz": size})})
+        check_x(built, source.getGlyphSet(location={"wght": weight, "opsz": size}), names)
+    return len(places)
+
+
+def check_labels(standard, compact):
+    """Every label is narrower in the compact cut. Prints how many fit into one line."""
     units = TTFont(standard)["head"].unitsPerEm
     fits = [0, 0]
     labels = Path(__file__).resolve().parents[1] / "docs/typography-labels.tsv"
@@ -67,6 +83,16 @@ def verify(masters, built):
             print(f"{row['locale']} {row['label']}: {widths[0]:.1f} → {widths[1]:.1f} px")
     print(f"Single-line fit at 144 px: Sans {fits[0]}, Compact {fits[1]}")
 
+
+def verify(masters, built):
+    """Test both cases and accents at all weight extremes and optical endpoints."""
+    checks = 0
+    for slope in ("", "-italic"):
+        source = TTFont(masters / ("InterVariable-Italic.woff2" if slope else "InterVariable.woff2"))
+        for role in ("", "-caption", "-compact"):
+            checks += check_face(built / f"beonux-sans{role}{slope}.ttf", source, role)
+    print(f"{checks} style, weight and optical-size combinations passed")
+    check_labels(built / "beonux-sans.ttf", built / "beonux-sans-compact.ttf")
 
 
 if __name__ == "__main__":

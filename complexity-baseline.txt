@@ -15,7 +15,6 @@ scripts/prove-fonts.py::statements cyclomatic=15
 scripts/sans_outlines.py::fit_companion cognitive=38 cyclomatic=17
 scripts/sans_outlines.py::optical_points cognitive=17 cyclomatic=17
 scripts/serif_outlines.py::cut_x cyclomatic=11
-scripts/verify-sans-font.py::verify cognitive=45 cyclomatic=31
 tests/test_display.py::test_the_opening_is_golden cyclomatic=13
 tests/test_fonts.py::test_display_only_cuts_x_and_has_every_currency cyclomatic=13
 tests/test_mono.py::test_a_small_font_is_built cyclomatic=13
