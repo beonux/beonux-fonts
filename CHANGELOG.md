@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- CI checks the licence of each file and the number of packages, and builds and uses the container for editors. [How to check who signed](docs/VERIFYING.md).
+- A [page](docs/USER-MANUAL.md) for people who only want to use the fonts.
 - Recipes for Arch, Debian and Fedora in `pkg/`. CI builds, installs, uses and removes each of them.
 - A release makes itself from a signed tag, as a draft: the source, a list of its files, checksums and who built them. Without a tag it is a trial.
 - Pages for [decisions](docs/adr/README.md) and [dependencies](docs/DEPENDENCIES.md), and each check of CI with its command.

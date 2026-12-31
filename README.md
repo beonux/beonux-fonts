@@ -21,7 +21,7 @@
 </p>
 
 <p align="center">
-  <img src="https://cloudcdn.pro/beonux-shell/v1/images/demo-1200-0.0.1.webp" alt="Beonux Shell on niri. Open the launcher and control centre, then switch from Dusk to Porcelain." width="100%" />
+  <img src="https://cloudcdn.pro/beonux-shell/v1/images/demo-1200-0.0.1.webp" alt="Beonux Shell on Makiniri. Open the launcher and control centre, then switch from Dusk to Porcelain." width="100%" />
 </p>
 
 ---
@@ -66,6 +66,8 @@ The Beonux image supplies these fonts. To use them elsewhere, clone this reposit
 git clone --depth 1 --branch feat/v0.0.1 https://github.com/beonux/beonux-fonts.git
 cd beonux-fonts
 ```
+
+To use them in a document, a design or on a website, read [Use the fonts](docs/USER-MANUAL.md).
 
 On Linux, `sudo make install PREFIX=/usr/local` puts the six families of the system in place, and `sudo make uninstall PREFIX=/usr/local` takes them away. [Packaging](docs/packaging.md) is for those who bring them to a distribution.
 

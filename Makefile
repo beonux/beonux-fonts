@@ -1,4 +1,4 @@
-.PHONY: check test coverage bench prove reproduce fonts install uninstall verify-install complexity
+.PHONY: licences check test coverage bench prove reproduce fonts install uninstall verify-install complexity
 
 export PYTHONDONTWRITEBYTECODE := 1
 RUN ?= uv run --no-project --with fonttools==4.69.1 --with brotli==1.2.1 python
@@ -13,6 +13,7 @@ check:
 	@python3 scripts/check_names.py
 	@python3 -I scripts/check_links.py
 	@python3 -I scripts/check_versions.py
+	@python3 -I scripts/check_dependencies.py
 	@python3 scripts/checksums.py --check
 	@bash -n scripts/build-all.sh
 	@python3 -m unittest tests.test_sources
@@ -70,3 +71,7 @@ verify-install:
 # It needs rust-code-analysis-cli 0.0.25.
 complexity:
 	@python3 -I scripts/complexity_check.py
+
+# Every file names its licence. Needs reuse 6.3.0.
+licences:
+	@reuse lint -q

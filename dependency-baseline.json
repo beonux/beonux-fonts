@@ -1,0 +1,5 @@
+{
+  ".clusterfuzzlite/requirements.txt": 1,
+  ".github/requirements-checks.txt": 2,
+  ".github/ruff.txt": 1
+}
