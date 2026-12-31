@@ -38,6 +38,43 @@ Take the `.woff2` files from [fonts/web](../fonts/web) and serve them from your 
 }
 ```
 
+## Coming from Another Font
+
+Install the Beonux fonts first and keep the old ones until you are content. Nothing here changes a file of yours.
+
+### From Inter
+
+Beonux Sans is made from Inter 4.1. It has the same line height, the same weights from 100 to 900, the same optical sizes from 14 to 32, and the same OpenType features, such as `tnum` and `ss01`.
+
+1. In your CSS or your design, put `"Beonux Sans"` in the place of `"Inter"` or `"Inter Variable"`. Leave weights, sizes and features as they are.
+2. Look at narrow labels and full lines again. The l is about 14% wider, because it has a tail, and the G about 1%. All other Latin, Greek and Cyrillic letters without an l or a G in them keep their width.
+3. Look for icons. Inter has signs at private code points (U+E000 and on), and Beonux Sans has none of them.
+
+### From Noto
+
+Beonux Sans draws Latin, Greek and Cyrillic. Every other script has a font of its own with the name of the script, made from Noto: `Noto Sans Arabic` becomes `Beonux Sans Arabic`. Install the ones you need. Lines get a different length, because Noto Sans has other widths.
+
+### From Another Terminal Font
+
+1. Choose `Beonux Sans Mono` in the settings of your terminal or editor.
+2. It has no ligatures: `->` stays two characters.
+3. It has the lines and blocks for frames, and no icons of Nerd Fonts or Powerline. If your prompt shows boxes, name your old font second, where your terminal takes a list, or turn the icons off.
+
+### For All Apps on Linux
+
+Put this into `~/.config/fontconfig/conf.d/60-beonux.conf`. Beonux has it already.
+
+```xml
+<?xml version="1.0"?>
+<!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+<fontconfig>
+  <alias binding="strong"><family>sans-serif</family><prefer><family>Beonux Sans</family></prefer></alias>
+  <alias binding="strong"><family>monospace</family><prefer><family>Beonux Sans Mono</family></prefer></alias>
+</fontconfig>
+```
+
+`fc-match :family=sans-serif` then says `Beonux Sans`. To go back, delete that file.
+
 ## What You May Do
 
 The fonts are under the SIL Open Font License. You may use them for anything, paid work too, and put them into documents, apps and websites. You may not sell a font by itself. A changed font needs another name than "Beonux". Keep the `OFL.txt` beside a font that you pass on.
