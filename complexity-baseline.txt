@@ -3,18 +3,8 @@ scripts/box_glyphs.py::rail_start cyclomatic=13
 scripts/build-display-font.py::build cyclomatic=11
 scripts/build-edition-font.py::edition_master cognitive=26 cyclomatic=19 sloc=90
 scripts/build-mono-font.py::build_style cyclomatic=11
-scripts/build-sans-font.py::build cognitive=21 cyclomatic=11
-scripts/build-serif-font.py::name_weights cyclomatic=12
-scripts/display_facts.py::openings cyclomatic=15
-scripts/display_outlines.py::crossing cyclomatic=18
 scripts/display_outlines.py::is_circle cyclomatic=12
 scripts/display_outlines.py::lean_of cyclomatic=11
-scripts/proof-system-type.py::proof cognitive=20 cyclomatic=13
-scripts/prove-fonts.py::prove cyclomatic=21
-scripts/prove-fonts.py::statements cyclomatic=15
-scripts/sans_outlines.py::fit_companion cognitive=38 cyclomatic=17
-scripts/sans_outlines.py::optical_points cognitive=17 cyclomatic=17
-scripts/serif_outlines.py::cut_x cyclomatic=11
 tests/test_display.py::test_the_opening_is_golden cyclomatic=13
 tests/test_fonts.py::test_display_only_cuts_x_and_has_every_currency cyclomatic=13
 tests/test_mono.py::test_a_small_font_is_built cyclomatic=13

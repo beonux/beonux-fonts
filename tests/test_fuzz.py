@@ -42,6 +42,16 @@ class TestFuzz(unittest.TestCase):
                 data[chance.randrange(len(data))] = chance.randrange(256)
             target.check(bytes(data))
 
+    def test_every_seed_is_refused_or_gives_plain_numbers(self):
+        """The fuzzer begins with these fonts: one fault in each."""
+        seeds = sorted((ROOT / "fuzz/corpus/measured_font").glob("*.ttf"))
+        self.assertEqual(len(seeds), 5)
+        read = {seed.stem for seed in seeds
+                if target.measured(target.with_right_sums(seed.read_bytes()), target.prove_fonts.LANGUAGES)}
+        self.assertEqual(read, {"huge-subscript", "no-units"})
+        for seed in seeds:
+            target.check(seed.read_bytes())
+
     def test_text_in_the_place_of_a_number_is_found(self):
         """The target sees the fault that it is there for."""
         with mock.patch.object(target.prove_fonts, "statements", return_value=["nearestGoldenMinor 1 2 = true := x"]):

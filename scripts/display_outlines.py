@@ -290,22 +290,28 @@ def arms(stroke, centre, reach):
     return found
 
 
+def cut_open(rise, fall, wide, opening):
+    """Cut both strokes back from the middle until the arms are `opening` apart. Returns how far, and the arms."""
+    low, high = rise[0][1], rise[2][1]
+    middle_x = (sum(p[0] for p in rise) + sum(p[0] for p in fall)) / 8
+    near, far = 0, (high - low) / 2
+    for _ in range(24):
+        reach = (near + far) / 2
+        one, two = (arms(stroke, (middle_x, (low + high) / 2), reach) for stroke in (rise, fall))
+        touching = min(gap(a, b) for a in one for b in two) < opening or reach < wide / 2
+        near, far = (reach, far) if touching else (near, reach)
+    return far, one + two
+
+
 def crossing(letter, slant, power):
     """Draw an x as four arms that do not touch. The opening is the stroke divided by a power of phi."""
     for step in range(23):
         rise, fall, wide = strokes(letter, slant, 1 - step * (1 - THINNEST) / 22)
-        low, high = rise[0][1], rise[2][1]
-        middle_x = (sum(p[0] for p in rise) + sum(p[0] for p in fall)) / 8
-        opening = max(wide / PHI ** power, OPENING)
-        near, far = 0, (high - low) / 2
-        for _ in range(24):
-            reach = (near + far) / 2
-            one, two = (arms(stroke, (middle_x, (low + high) / 2), reach) for stroke in (rise, fall))
-            touching = min(gap(a, b) for a in one for b in two) < opening or reach < wide / 2
-            near, far = (reach, far) if touching else (near, reach)
-        if far <= hypot((rise[2][0] + rise[3][0] - rise[0][0] - rise[1][0]) / 4, (high - low) / 2) / PHI ** 2:
+        far, parts = cut_open(rise, fall, wide, max(wide / PHI ** power, OPENING))
+        half = (rise[2][1] - rise[0][1]) / 2
+        if far <= hypot((rise[2][0] + rise[3][0] - rise[0][0] - rise[1][0]) / 4, half) / PHI ** 2:
             break
-    lean = [[(x + slant * y, y) for x, y in arm] for arm in one + two]
+    lean = [[(x + slant * y, y) for x, y in arm] for arm in parts]
     if any(len(arm) != 4 for arm in lean):
         raise ValueError("an arm of the x lost its foot")
     return [[(arm[i], arm[(i + 1) % 4]) for i in range(4)] for arm in (sorted_ring(arm) for arm in lean)]

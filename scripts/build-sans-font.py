@@ -66,45 +66,59 @@ def drop_private_numbers(font):
                 del table.cmap[code]
 
 
+def prepared(source, digest, style):
+    """The pinned master with the letterforms of Beonux, and a copy to be drawn for small sizes."""
+    if sha256(source.read_bytes()).hexdigest() != digest:
+        raise ValueError(f"Expected the pinned Inter 4.1 {style} master: {source}")
+    font = TTFont(source, recalcTimestamp=False)
+    font.flavor = None
+    script_metrics(font)
+    complete_digraph(font)
+    preserve_script_forms(font)
+    select_letterforms(font)
+    drop_private_numbers(font)
+    caption = deepcopy(font)
+    for face, small in ((font, False), (caption, True)):
+        for glyph in ("R", "e", "a", "G.1", "one", "period"):
+            draw_variable(face, glyph, small)
+    return font, caption
+
+
+def save_companions(caption, style, output):
+    """The two fonts for small sizes, for the system and for websites."""
+    for role in ("Caption", "Compact"):
+        companion = instantiateVariableFont(caption, {"opsz": 14}, inplace=False)
+        fit_companion(companion, role == "Compact")
+        set_names(companion, style, "Beonux Sans " + role)
+        stem = "beonux-sans-" + role.lower() + ("-italic" if style == "Italic" else "")
+        companion.recalcTimestamp = False
+        companion.save(output / (stem + ".ttf"))
+        companion.flavor = "woff2"
+        companion.save(output / (stem + ".woff2"))
+
+
+def save_cuts(font, style, output):
+    """Single weights at one size, for print."""
+    cuts = [(style, 400, 14), ("Bold " + style if style == "Italic" else "Bold", 700, 14)]
+    if style == "Regular":
+        cuts.append(("SemiBold", 600, 32))
+    for name, weight, size in cuts:
+        cut = instantiateVariableFont(font, {"wght": weight, "opsz": size}, inplace=False)
+        cut.recalcTimestamp = False
+        set_names(cut, name)
+        cut.save(output / ("BeonuxSans-" + name.replace(" ", "") + ".ttf"))
+
+
 def build(masters, output):
     """Preserve both variable axes and issue optical-size-specific cuts for print."""
     output.mkdir(parents=True, exist_ok=True)
     for style, (filename, digest) in SOURCES.items():
-        source = masters / filename
-        if sha256(source.read_bytes()).hexdigest() != digest:
-            raise ValueError(f"Expected the pinned Inter 4.1 {style} master: {source}")
-        font = TTFont(source, recalcTimestamp=False)
-        font.flavor = None
-        script_metrics(font)
-        complete_digraph(font)
-        preserve_script_forms(font)
-        select_letterforms(font)
-        drop_private_numbers(font)
-        caption = deepcopy(font)
-        for face, small in ((font, False), (caption, True)):
-            for glyph in ("R", "e", "a", "G.1", "one", "period"):
-                draw_variable(face, glyph, small)
-        for role in ("Caption", "Compact"):
-            companion = instantiateVariableFont(caption, {"opsz": 14}, inplace=False)
-            fit_companion(companion, role == "Compact")
-            set_names(companion, style, "Beonux Sans " + role)
-            suffix = "-italic" if style == "Italic" else ""
-            stem = "beonux-sans-" + role.lower() + suffix
-            companion.recalcTimestamp = False
-            companion.save(output / (stem + ".ttf"))
-            companion.flavor = "woff2"
-            companion.save(output / (stem + ".woff2"))
+        font, caption = prepared(masters / filename, digest, style)
+        save_companions(caption, style, output)
         set_names(font, style)
         filename = "beonux-sans" if style == "Regular" else "beonux-sans-italic"
         font.save(output / (filename + ".ttf"))
-        cuts = [(style, 400, 14), ("Bold " + style if style == "Italic" else "Bold", 700, 14)]
-        if style == "Regular":
-            cuts.append(("SemiBold", 600, 32))
-        for name, weight, size in cuts:
-            cut = instantiateVariableFont(font, {"wght": weight, "opsz": size}, inplace=False)
-            cut.recalcTimestamp = False
-            set_names(cut, name)
-            cut.save(output / ("BeonuxSans-" + name.replace(" ", "") + ".ttf"))
+        save_cuts(font, style, output)
         font.flavor = "woff2"
         font.save(output / (filename + ".woff2"))
 

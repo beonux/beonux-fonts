@@ -21,34 +21,40 @@ SERIF = {"beonux-serif" + cut + slant + ".ttf" for cut in ("", "-display") for s
 FORMATS = {".otf", ".ttf", ".woff2", ".woff"}
 
 
+def script_sizes(font, path):
+    """The sizes of small raised and lowered figures, which no weight may change."""
+    if "MVAR" in font:
+        tags = {r.ValueTag for r in font["MVAR"].table.ValueRecord}
+        if tags.intersection({"sbxs", "sbys", "spxs", "spys"}):
+            raise ValueError(f"{path} varies the certified script size")
+    return [getattr(font["OS/2"], "y" + role + axis + "Size")
+            for role in ("Subscript", "Superscript") for axis in ("X", "Y")]
+
+
+def least_letter(font, names):
+    """The smallest width, height and advance among these glyphs."""
+    glyphs, extents = font.getGlyphSet(), []
+    for name in names:
+        pen = BoundsPen(glyphs)
+        glyphs[name].draw(pen)
+        x0, y0, x1, y1 = pen.bounds or (0, 0, 0, 0)
+        extents.append((int(x1-x0), int(y1-y0), int(glyphs[name].width)))
+    return [min(axis) for axis in zip(*extents)]
+
+
 def statements(path):
     """Read the actual script metrics, variation tags and Latin glyph sizes."""
     with TTFont(path, checkChecksums=2) as font:
-        metrics = font["OS/2"]
         em = font["head"].unitsPerEm
-        if "MVAR" in font:
-            tags = {r.ValueTag for r in font["MVAR"].table.ValueRecord}
-            if tags.intersection({"sbxs", "sbys", "spxs", "spys"}):
-                raise ValueError(f"{path} varies the certified script size")
-        values = [getattr(metrics, "y" + role + axis + "Size")
-                  for role in ("Subscript", "Superscript") for axis in ("X", "Y")]
-        for value in values:
+        for value in script_sizes(font, path):
             yield f"nearestGoldenMinor {em} {value}"
         cmap = font.getBestCmap()
         if path.parent.name == LANGUAGES:
             if any(ord(c) in cmap for c in string.ascii_letters):
                 raise ValueError(f"{path} would replace letters of Beonux Sans")
             return
-        glyphs = font.getGlyphSet()
         names = [cmap[ord(c)] for c in string.ascii_letters]
-        extents = []
-        for name in names:
-            pen = BoundsPen(glyphs)
-            glyphs[name].draw(pen)
-            x0, y0, x1, y1 = pen.bounds or (0, 0, 0, 0)
-            extents.append((int(x1-x0), int(y1-y0), int(glyphs[name].width)))
-        minima = [min(axis) for axis in zip(*extents)]
-        yield f"latinCaseMetrics {len(set(names))} " + " ".join(map(str, minima))
+        yield f"latinCaseMetrics {len(set(names))} " + " ".join(map(str, least_letter(font, names)))
 
 
 def tells_steps_apart(wide, high, both, product, area):
@@ -79,8 +85,8 @@ def serif_statements(path):
             yield "goldenOpening " + " ".join(map(str, opening))
 
 
-def prove(directories, certificate=None):
-    """Require the core inventory, reject divergent copies and kernel-check the extracted examples."""
+def release_files(directories):
+    """Every Beonux font in the folders. The core inventory has to be there."""
     required = DISPLAY | SERIF | {"beonux-edition.ttf", "beonux-display-variable.ttf"}
     required.update("beonux-display-" + w + ext for w, ext in itertools.product(
         ("light", "regular", "medium", "semibold", "bold"), (".otf", ".ttf")))
@@ -91,24 +97,39 @@ def prove(directories, certificate=None):
     missing = required - {p.name for p in paths}
     if missing:
         raise ValueError(f"Missing required release files: {sorted(missing)}")
+    return paths
+
+
+def measured(paths):
+    """The digest under each name, and what is to be proven of each digest."""
     by_name, checks = {}, {}
     for path in paths:
         digest = hashlib.sha256(path.read_bytes()).hexdigest()
-        if path.name in by_name and by_name[path.name] != digest:
+        if by_name.setdefault(path.name, digest) != digest:
             raise ValueError(f"Different bytes for the same release filename: {path}")
-        by_name[path.name] = digest
-        if digest in checks:
-            continue
-        checks[digest] = sorted({*statements(path), *(display_statements(path) if path.name in DISPLAY else ()),
-                                 *(serif_statements(path) if path.name in SERIF else ())})
+        if digest not in checks:
+            checks[digest] = sorted({*statements(path), *(display_statements(path) if path.name in DISPLAY else ()),
+                                     *(serif_statements(path) if path.name in SERIF else ())})
+    return by_name, checks
+
+
+def lean_text(by_name, checks):
+    """The program that Lean checks: one example for each statement."""
+    lines = ["import BeonuxFontsProofs.Typography", "open BeonuxFontsProofs.Typography"]
+    for filename, digest in sorted(by_name.items()):
+        lines.append("-- " + re.sub(r"[^a-zA-Z0-9_.-]", "_", filename) + " " + digest)
+        lines.extend("example : " + statement + " = true := by decide" for statement in checks[digest])
+    return "\n".join(lines) + "\n"
+
+
+def prove(directories, certificate=None):
+    """Require the core inventory, reject divergent copies and kernel-check the extracted examples."""
+    paths = release_files(directories)
+    by_name, checks = measured(paths)
     subprocess.run(["lake", "build", "BeonuxFontsProofs.Typography"], cwd=ROOT/"proofs", check=True)
     with tempfile.TemporaryDirectory() as tmp:
         proof = Path(tmp)/"FontMeasurements.lean"
-        lines = ["import BeonuxFontsProofs.Typography", "open BeonuxFontsProofs.Typography"]
-        for filename, digest in sorted(by_name.items()):
-            lines.append("-- " + re.sub(r"[^a-zA-Z0-9_.-]", "_", filename) + " " + digest)
-            lines.extend("example : " + statement + " = true := by decide" for statement in checks[digest])
-        proof.write_text("\n".join(lines) + "\n")
+        proof.write_text(lean_text(by_name, checks))
         subprocess.run(["lake", "env", "lean", str(proof)], cwd=ROOT/"proofs", check=True)
         if certificate:
             certificate.write_bytes(proof.read_bytes())

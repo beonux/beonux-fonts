@@ -193,6 +193,18 @@ def reach_for(letter, roles, power, known=(None,) * 4):
     return far
 
 
+def in_every_place(drawn):
+    """The points of each place, and the flags and ends that all of them share."""
+    points, flags, ends = [[] for _ in PLACES], [], []
+    for ring in zip(*drawn):
+        found, on = to_points(ring)
+        for all_points, new in zip(points, found):
+            all_points.extend(new)
+        flags += on
+        ends.append(len(flags) - 1)
+    return points, flags, ends
+
+
 def cut_x(font, italic):
     """Give X and x four arms that do not touch. Widths, serifs and spacing stay."""
     glyf = font["glyf"]
@@ -203,17 +215,9 @@ def cut_x(font, italic):
         roles = sort_strokes(letters[0])
         drawn, known = [], (None,) * 4
         for place, letter in zip(PLACES, letters):
-            arms, places = four_arms(letter, roles, reach_for(letter, roles, POWERS[place["wght"]], known), known)
-            known = places
+            arms, known = four_arms(letter, roles, reach_for(letter, roles, POWERS[place["wght"]], known), known)
             drawn.append([ring for i, ring in enumerate(letter) if i not in roles] + arms)
-        points, flags, ends = [[] for _ in PLACES], [], []
-        for ring in zip(*drawn):
-            found, on = to_points(ring)
-            for all_points, new in zip(points, found):
-                all_points.extend(new)
-            flags += on
-            ends.append(len(flags) - 1)
-        store(font, name, points, flags, ends, [w[-4:] for w in whole])
+        store(font, name, *in_every_place(drawn), [w[-4:] for w in whole])
 
 
 def store(font, name, points, flags, ends, sides):

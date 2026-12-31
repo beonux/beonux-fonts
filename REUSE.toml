@@ -29,3 +29,9 @@ path = ["fonts/beonux-sans-languages/**"]
 precedence = "override"
 SPDX-FileCopyrightText = ["2014-2021 Adobe", "2018-2023 David Corbett", "2019-2025 Google LLC", "2021 The Noto Sunuwar Project Authors", "2022-2025 The Noto Project Authors", "2026 The beonux Project Authors"]
 SPDX-License-Identifier = "OFL-1.1"
+
+# Broken copies of one language font, for the fuzzer.
+[[annotations]]
+path = "fuzz/corpus/measured_font/*.ttf"
+SPDX-FileCopyrightText = ["2014-2021 Adobe", "2018-2023 David Corbett", "2019-2025 Google LLC", "2021 The Noto Sunuwar Project Authors", "2022-2025 The Noto Project Authors", "2026 The beonux Project Authors"]
+SPDX-License-Identifier = "OFL-1.1"

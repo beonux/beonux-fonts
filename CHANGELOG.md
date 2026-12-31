@@ -4,16 +4,16 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
-- Beonux Sans Mono may be embedded in a document, like the other fonts. Its files said "preview and print only", which the licence never asked for.
+- **Fonts that go into documents**: Beonux Sans Mono may be embedded in a document, like the other fonts. Its files said "preview and print only", which the licence never asked for.
 - CI checks the licence of each file and the number of packages, and builds and uses the container for editors. [How to check who signed](docs/VERIFYING.md).
 - A [page](docs/USER-MANUAL.md) for people who only want to use the fonts.
-- Recipes for Arch, Debian and Fedora in `pkg/`. CI builds, installs, uses and removes each of them.
+- **Packages for three systems**: recipes for Arch, Debian and Fedora are in `pkg/`. CI builds, installs, uses and removes each of them.
 - A release makes itself from a signed tag, as a draft: the source, a list of its files, checksums and who built them. Without a tag it is a trial.
 - Pages for [decisions](docs/adr/README.md) and [dependencies](docs/DEPENDENCIES.md), and each check of CI with its command.
 - `make install` takes a `PREFIX`, `make uninstall` removes what it wrote, and a [page](docs/packaging.md) is for those who package the fonts.
 - Reserve the font name Beonux. Everyone may change the fonts and share them, under another name.
-- Bring every Beonux font into one repository: Beonux Sans, Beonux Sans Mono, 170 language, symbol and emoji fonts, and the brand lettering with Beonux Edition.
-- Rebuild every font from its public source and compare it byte for byte. The brand lettering is original artwork and has no outside source.
+- **Every font in one place**: Beonux Sans, Beonux Sans Mono, 170 language, symbol and emoji fonts, and the brand lettering with Beonux Edition.
+- **Built from public sources**: CI rebuilds every font and compares it byte for byte. The brand lettering is original artwork and has no outside source.
 - Check the measurements of every font with Lean.
 - Install the brand lettering with the system.
 - Give normal text a whole x. The cut belongs to titles, in Beonux Display and the brand lettering.

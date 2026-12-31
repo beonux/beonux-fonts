@@ -1,5 +1,6 @@
 """Measure the golden proportions of Beonux Display in the finished font files."""
 import string
+from itertools import combinations, product
 from math import dist, radians, tan
 from pathlib import Path
 
@@ -50,17 +51,22 @@ def outline(font, name, weight):
     return contours(points, flags, ends)
 
 
+def stroke_of(arms):
+    """The width of the foot of the arm that stands on the line."""
+    low = min(p[1] for arm in arms for p in arm)
+    standing = max(arms, key=lambda arm: (sum(p[1] == low for p in arm), -arm[0][0]))
+    foot = sorted(p[0] for p in standing if p[1] == low)
+    return foot[1] - foot[0]
+
+
 def openings(font):
     """Yield the power of phi, the stroke and the opening of X and x in each drawn weight, in thousandths of a unit."""
-    for name in DRAWN:
-        for weight, power in WEIGHTS.items():
-            arms = [[part[0] for part in ring] for ring in outline(font, name, weight)]
-            if len(arms) != 4 or {len(arm) for arm in arms} != {4}:
-                raise ValueError(f"{name} has not four arms of four points")
-            low = min(p[1] for arm in arms for p in arm)
-            foot = sorted(p[0] for p in max(arms, key=lambda arm: (sum(p[1] == low for p in arm), -arm[0][0])) if p[1] == low)
-            space = min(gap(a, b) for i, a in enumerate(arms) for b in arms[:i])
-            yield power, round(1000 * (foot[1] - foot[0])), round(1000 * space)
+    for name, (weight, power) in product(DRAWN, WEIGHTS.items()):
+        arms = [[part[0] for part in ring] for ring in outline(font, name, weight)]
+        if len(arms) != 4 or {len(arm) for arm in arms} != {4}:
+            raise ValueError(f"{name} has not four arms of four points")
+        space = min(gap(a, b) for a, b in combinations(arms, 2))
+        yield power, round(1000 * stroke_of(arms)), round(1000 * space)
 
 
 def rounded_corners(font, source, char):

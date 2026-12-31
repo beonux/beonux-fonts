@@ -53,23 +53,33 @@ def set_names(font, family, italic):
     font["head"].fontRevision = .001
 
 
+def style_name(weight, italic):
+    """How apps list a weight."""
+    if weight == "Regular":
+        return "Italic" if italic else "Regular"
+    return weight + " Italic" * italic
+
+
+def weight_value(step, weight):
+    """One weight in the table of axes. Regular says which weight is its bold."""
+    return {"value": step * 100, "name": weight, **({"flags": 2, "linkedValue": 700} if step == 4 else {})}
+
+
 def name_weights(font, italic):
     """Give each weight its name, so that every app can list them, and describe the axes."""
     names, instances = font["name"], []
-    size = next(axis.defaultValue for axis in font["fvar"].axes if axis.axisTag == "opsz")
+    low, start, high = next((a.minValue, a.defaultValue, a.maxValue) for a in font["fvar"].axes if a.axisTag == "opsz")
     short = names.getDebugName(25)
     for step, weight in enumerate(WEIGHTS, 2):
-        style = {True: "Italic", False: "Regular"}[italic] if weight == "Regular" else weight + " Italic" * italic
+        style = style_name(weight, italic)
         one = NamedInstance()
-        one.coordinates = {"wght": step * 100, "opsz": size}
+        one.coordinates = {"wght": step * 100, "opsz": start}
         one.subfamilyNameID = names.addMultilingualName({"en": style}, font, mac=False)
         one.postscriptNameID = names.addName(f"{short}-{style.replace(' ', '')}", platforms=((3, 1, 0x409),))
         instances.append(one)
     font["fvar"].instances = instances
     names.removeUnusedNames(font)  # the old styles, whose names hold the reserved word
-    weights = [{"value": step * 100, "name": weight, **({"flags": 2, "linkedValue": 700} if step == 4 else {})}
-               for step, weight in enumerate(WEIGHTS, 2)]
-    low, start, high = next((a.minValue, a.defaultValue, a.maxValue) for a in font["fvar"].axes if a.axisTag == "opsz")
+    weights = [weight_value(step, weight) for step, weight in enumerate(WEIGHTS, 2)]
     sizes = [{"value": v, "name": f"{v:g} pt", **({"flags": 2} if v == start else {})} for v in (low, start, high)]
     slope = {"value": 1, "name": "Italic"} if italic else {"value": 0, "name": "Roman", "flags": 2, "linkedValue": 1}
     buildStatTable(font, [{"tag": "opsz", "name": "Optical size", "ordering": 0, "values": sizes},
