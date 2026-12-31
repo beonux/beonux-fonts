@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Sebastien Rousseau and Beonux contributors
+# SPDX-License-Identifier: MIT OR Apache-2.0
+# Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+pkgname=beonux-fonts
+pkgver=0.0.1
+pkgrel=1
+pkgdesc='The fonts of Beonux, for reading, titles, code and other scripts'
+arch=('any')
+url='https://github.com/beonux/beonux-fonts'
+license=('OFL-1.1')
+depends=()
+source=("$url/releases/download/v$pkgver/$pkgname-$pkgver.tar.gz")
+# scripts/release.sh writes the checksum of a release into its own copy of this file.
+sha256sums=('SKIP')
+
+package() {
+    cd "$srcdir/$pkgname-$pkgver"
+    make install DESTDIR="$pkgdir"
+}

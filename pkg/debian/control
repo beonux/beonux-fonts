@@ -1,0 +1,14 @@
+Source: beonux-fonts
+Section: fonts
+Priority: optional
+Maintainer: Sebastien Rousseau <sebastienrousseau@users.noreply.github.com>
+Standards-Version: 4.7.2
+Homepage: https://github.com/beonux/beonux-fonts
+Rules-Requires-Root: no
+
+Package: beonux-fonts
+Architecture: all
+Description: the fonts of Beonux
+ Beonux Sans, Mono, Display, Serif and Edition, and fonts for other scripts,
+ symbols and emoji. They are adapted from Inter, Noto and Source Serif 4.
+ Installing them changes no setting: the desktop chooses its font.

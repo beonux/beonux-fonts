@@ -1,4 +1,4 @@
-.PHONY: check test coverage bench prove reproduce fonts install uninstall complexity
+.PHONY: check test coverage bench prove reproduce fonts install uninstall verify-install complexity
 
 export PYTHONDONTWRITEBYTECODE := 1
 RUN ?= uv run --no-project --with fonttools==4.69.1 --with brotli==1.2.1 python
@@ -56,6 +56,16 @@ uninstall:
 		rm -f "$(DESTDIR)$(PREFIX)/$(file)";)
 	@$(foreach family,$(INSTALLED), \
 		rmdir "$(DESTDIR)$(PREFIX)/share/fonts/$(family)" "$(DESTDIR)$(PREFIX)/share/licenses/$(family)" 2>/dev/null || true;)
+
+# Every listed font and its licence arrive, unchanged. pkg/try.sh also takes them away again.
+verify-install:
+	@stage="$$(mktemp -d)" && \
+		$(MAKE) --no-print-directory install DESTDIR="$$stage" && \
+		for family in $(INSTALLED); do \
+			for file in fonts/$$family/*.ttf; do cmp "$$file" "$$stage/usr/share/$$file" || exit 1; done; \
+			cmp "fonts/$$family/OFL.txt" "$$stage/usr/share/licenses/$$family/OFL.txt" || exit 1; \
+		done && \
+		echo "[verify-install] Every font and licence is in $$stage."
 
 # It needs rust-code-analysis-cli 0.0.25.
 complexity:

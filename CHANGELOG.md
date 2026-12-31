@@ -4,6 +4,9 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Recipes for Arch, Debian and Fedora in `pkg/`. CI builds, installs, uses and removes each of them.
+- A release makes itself from a signed tag, as a draft: the source, a list of its files, checksums and who built them. Without a tag it is a trial.
+- Pages for [decisions](docs/adr/README.md) and [dependencies](docs/DEPENDENCIES.md), and each check of CI with its command.
 - `make install` takes a `PREFIX`, `make uninstall` removes what it wrote, and a [page](docs/packaging.md) is for those who package the fonts.
 - Reserve the font name Beonux. Everyone may change the fonts and share them, under another name.
 - Bring every Beonux font into one repository: Beonux Sans, Beonux Sans Mono, 170 language, symbol and emoji fonts, and the brand lettering with Beonux Edition.
