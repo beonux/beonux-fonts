@@ -186,7 +186,7 @@ def build_style(source, style, output):
     builder.setupNameTable(style_names(source, style))
     selection = (0x01 if italic else 0) | (0x20 if weight == 700 else 0) or 0x40
     builder.setupOS2(version=4, sTypoAscender=ASCENT, sTypoDescender=DESCENT, usWinAscent=ASCENT, usWinDescent=-DESCENT,
-                     usWeightClass=weight, fsSelection=selection | 0x80, xAvgCharWidth=CELL,
+                     usWeightClass=weight, fsType=0, fsSelection=selection | 0x80, xAvgCharWidth=CELL,
                      sxHeight=source["OS/2"].sxHeight, sCapHeight=source["OS/2"].sCapHeight)
     builder.font["OS/2"].panose.bFamilyType = 2
     builder.font["OS/2"].panose.bProportion = 9

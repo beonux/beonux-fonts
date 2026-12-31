@@ -4,6 +4,7 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- Beonux Sans Mono may be embedded in a document, like the other fonts. Its files said "preview and print only", which the licence never asked for.
 - CI checks the licence of each file and the number of packages, and builds and uses the container for editors. [How to check who signed](docs/VERIFYING.md).
 - A [page](docs/USER-MANUAL.md) for people who only want to use the fonts.
 - Recipes for Arch, Debian and Fedora in `pkg/`. CI builds, installs, uses and removes each of them.

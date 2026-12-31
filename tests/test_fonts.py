@@ -46,6 +46,14 @@ class TestFonts(unittest.TestCase):
                 self.assertEqual(font["name"].getDebugName(1), family)
                 self.assertRegex(font["name"].getDebugName(10), r"^Adapted from Noto .+ for Beonux Sans\.$")
 
+    def test_every_font_may_be_embedded(self):
+        """The licence sets no limit, and a program that reads one here refuses to put the font into a PDF."""
+        paths = [path for path in FONTS.rglob("*") if path.suffix in {".ttf", ".otf", ".woff2"}]
+        self.assertGreater(len(paths), 200)
+        for path in paths:
+            with self.subTest(font=path.name), TTFont(path, lazy=True) as font:
+                self.assertEqual(font["OS/2"].fsType, 0)
+
     def test_mono_characters_share_one_width(self):
         """Columns line up in a terminal."""
         for path in (FONTS / "beonux-sans-mono").glob("*.ttf"):
