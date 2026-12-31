@@ -11,6 +11,7 @@ from sans_outlines import (
     complete_digraph,
     draw_variable,
     fit_companion,
+    keep_widths,
     preserve_script_forms,
 )
 from type_proportions import script_metrics
@@ -32,20 +33,6 @@ def set_names(font, style, family="Beonux Sans"):
             record.string = labels[record.nameID].encode(record.getEncoding())
         elif record.nameID >= 256 and "Inter" in record.toUnicode():
             record.string = record.toUnicode().replace("InterVariable", family.replace(" ", "")).encode(record.getEncoding())
-
-
-def select_letterforms(font):
-    """Use the master's tailed l and spurred G, including their accented forms."""
-    substitutions = font["GSUB"].table
-    alternates = {}
-    for feature in substitutions.FeatureList.FeatureRecord:
-        if feature.FeatureTag in {"cv05", "cv10"}:
-            for index in feature.Feature.LookupListIndex:
-                for table in substitutions.LookupList.Lookup[index].SubTable:
-                    alternates.update(table.mapping)
-    for table in font["cmap"].tables:
-        if table.isUnicode():
-            table.cmap = {code: alternates.get(name, name) for code, name in table.cmap.items()}
 
 
 def is_private(text):
@@ -75,12 +62,12 @@ def prepared(source, digest, style):
     script_metrics(font)
     complete_digraph(font)
     preserve_script_forms(font)
-    select_letterforms(font)
     drop_private_numbers(font)
     caption = deepcopy(font)
     for face, small in ((font, False), (caption, True)):
         for glyph in ("R", "e", "a", "G.1", "one", "period"):
             draw_variable(face, glyph, small)
+        keep_widths(face)
     return font, caption
 
 

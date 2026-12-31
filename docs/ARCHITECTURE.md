@@ -53,7 +53,7 @@ The lettering in [beonux-lettering](../fonts/beonux-lettering) is original artwo
 
 | Check | What it covers | Where |
 | :--- | :--- | :--- |
-| `make reproduce` | A rebuild from the public sources equals `fonts/` byte for byte, but for the lettering | [ci.yml](../.github/workflows/ci.yml) |
+| `make reproduce` | A rebuild from the public sources equals `fonts/` byte for byte, but for the lettering, and every width and all kerning of Beonux Sans are those of Inter | [ci.yml](../.github/workflows/ci.yml) |
 | `make test` | Names, credits, licences, widths and characters of the fonts | [tests](../tests) |
 | `make prove` | Measurements of the finished fonts, such as the curves of Beonux Display | [prove-fonts.py](../scripts/prove-fonts.py), [Typography.lean](../proofs/BeonuxFontsProofs/Typography.lean) |
 

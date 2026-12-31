@@ -18,7 +18,7 @@ The [typography guide](TYPOGRAPHY.md) has sizes and weights.
 
 ## Put Them on Your Computer
 
-Get the files first. **Code**, then **Download ZIP**, on [the page of this repository](https://github.com/beonux/beonux-fonts/tree/feat/v0.0.1) does it without Git.
+Get the files first. **Code**, then **Download ZIP**, on [the page of this repository](https://github.com/beonux/beonux-fonts) does it without Git.
 
 - **Linux:** copy the `.ttf` files you want into `~/.local/share/fonts`, then run `fc-cache -f`.
 - **macOS:** open a `.ttf` file and choose **Install**.
@@ -44,10 +44,16 @@ Install the Beonux fonts first and keep the old ones until you are content. Noth
 
 ### From Inter
 
-Beonux Sans is made from Inter 4.1. It has the same line height, the same weights from 100 to 900, the same optical sizes from 14 to 32, and the same OpenType features, such as `tnum` and `ss01`.
+Beonux Sans comes from Inter 4.1, and a line of text keeps its length. These stay the same:
+
+- the width of every letter, and the kerning
+- the line height
+- the weights from 100 to 900
+- the optical sizes from 14 to 32
+- the OpenType features, such as `tnum` and `ss01`
 
 1. In your CSS or your design, put `"Beonux Sans"` in the place of `"Inter"` or `"Inter Variable"`. Leave weights, sizes and features as they are.
-2. Look at narrow labels and full lines again. The l is about 14% wider, because it has a tail, and the G about 1%. All other Latin, Greek and Cyrillic letters without an l or a G in them keep their width.
+2. Your lines break at the same words as before. Only the drawing of some letters is another one: the l has a tail and the G a spur.
 3. Look for icons. Inter has signs at private code points (U+E000 and on), and Beonux Sans has none of them.
 
 ### From Noto
@@ -77,7 +83,9 @@ Put this into `~/.config/fontconfig/conf.d/60-beonux.conf`. Beonux has it alread
 
 ## What You May Do
 
-The fonts are under the SIL Open Font License. You may use them for anything, paid work too, and put them into documents, apps and websites. You may not sell a font by itself. A changed font needs another name than "Beonux". Keep the `OFL.txt` beside a font that you pass on.
+The fonts are under the SIL Open Font License. You may use them for anything, paid work too, and put them into documents, apps and websites.
+
+You may not sell a font by itself. A changed font needs another name than "Beonux". Keep the `OFL.txt` beside a font that you pass on.
 
 ## When Something Looks Wrong
 

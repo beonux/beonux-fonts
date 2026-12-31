@@ -15,6 +15,7 @@ from fontTools.pens.boundsPen import BoundsPen
 from fontTools.pens.recordingPen import DecomposingRecordingPen, RecordingPen
 from fontTools.pens.ttGlyphPen import TTGlyphPen
 from fontTools.ttLib import TTFont
+from sans_outlines import alternates
 from type_proportions import script_metrics
 
 CELL, EM, ASCENT, DESCENT = 1229, 2048, 2090, -610
@@ -27,7 +28,7 @@ SLANT = tan(radians(9.4))
 WIDE, MIDDLE = 58, 640
 STRETCH = {"r": 1.24, "t": 1.28, "f": 1.28, "s": 1.1}
 # Which slabs carry a narrow letter across its cell: top left, both top sides, foot.
-SLABS = {"dotlessi": "tf", "uni0237": "t", "l": "t", "I": "Tf"}
+SLABS = {"dotlessi": "tf", "uni0237": "t", "l": "t", "uni04CF": "t", "I": "Tf"}
 
 
 def bounds(recording):
@@ -44,7 +45,9 @@ class Cut:
         """Hold the master, its metrics and the wanted stem."""
         self.font, self.weight, self.slant = source, weight, SLANT if italic else 0
         self.order = source.getGlyphOrder()
-        self.names = {**source.getBestCmap(), ord("0"): "zero.slash"}
+        # The cell has room for the whole tail of the l, which is shorter in Beonux Sans.
+        wide = alternates(source)
+        self.names = {code: wide.get(name, name) for code, name in source.getBestCmap().items()} | {ord("0"): "zero.slash"}
         self.sets = {}
         self.stems = {w: self.stem(w) for w in range(100, 901, 50)}
         _, foot, _, top = bounds(self.draw(self.names[ord("-")], weight))
@@ -116,7 +119,7 @@ class Cut:
         if not slabs:
             return [(op, [(x + CELL / 2 - middle, y) for x, y in points]) for op, points in ops]
         stem_left, stem_right = self.stem_edges(ops)
-        nudge = {"uni0237": 130, "l": -10, "I": 0}.get(base, 50)
+        nudge = {"uni0237": 130, "l": -10, "uni04CF": -10, "I": 0}.get(base, 50)
         shift = CELL / 2 + nudge - (stem_left + stem_right) / 2
         ops = [(op, [(x + shift, y) for x, y in points]) for op, points in ops]
         return ops + self.slab_ops(slabs, base, stem_left + shift, stem_right + shift)
@@ -137,7 +140,7 @@ class Cut:
     def slab_ops(self, slabs, base, left, right):
         """Draw the slabs as plain bars that overlap the stem."""
         height = self.font["OS/2"].sCapHeight if base in "I" else self.font["OS/2"].sxHeight
-        if base == "l":
+        if base in {"l", "uni04CF"}:
             height = bounds(self.draw("l", self.weight))[3]
         bars = []
         if "t" in slabs:

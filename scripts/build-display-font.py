@@ -4,7 +4,7 @@ from array import array
 from math import radians, tan
 from pathlib import Path
 
-from display_outlines import contours, crossing, lean_of, redraw, to_points
+from display_outlines import closer, contours, crossing, lean_of, redraw, to_points
 from fontTools.otlLib.builder import buildStatTable
 from fontTools.ttLib import TTFont
 from fontTools.ttLib.tables._f_v_a_r import NamedInstance
@@ -60,7 +60,7 @@ def draw(font, name, slant):
         rings = (redraw(ring, lean) for ring in zip(*masters))
     points, flags, ends = [[], [], []], [], []
     for ring in rings:
-        found, on = to_points(ring)
+        found, on = to_points(ring, closer)
         for all_points, new in zip(points, found):
             all_points.extend(new)
         flags += on

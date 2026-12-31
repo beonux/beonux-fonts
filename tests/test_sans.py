@@ -4,6 +4,7 @@ import re
 import tempfile
 import unicodedata
 import unittest
+from copy import deepcopy
 from hashlib import sha256
 from pathlib import Path
 from unittest import mock
@@ -11,19 +12,21 @@ from unittest import mock
 from fontTools.ttLib import TTFont
 from programs import ENDINGS, FONTS, LETTERS, ROOT, load, small, start
 
-WORDS = "ẊÉẋéẌẍǄǅǆǇǈǉǊǋǌǱǲǳİŽẂẅℓ\u00a0 0123456789:%" + "XxΧХхⅩⅹ×"
+WORDS = "ẊÉẋéẌẍǄǅǆǇǈǉǊǋǌǱǲǳİŽẂẅℓ\u00a0 0123456789:%" + "XxΧХхⅩⅹ×" + "łŀƚɫɬƓ"
 FILES = {f"beonux-sans{role}{ending}.{kind}" for role in ("", "-caption", "-compact") for ending in ENDINGS
          for kind in ("ttf", "woff2")}
 FILES |= {f"BeonuxSans-{cut}.ttf" for cut in ("Regular", "Bold", "SemiBold", "Italic", "BoldItalic")}
 
 
 def master(source, target):
-    """Turn Beonux Sans back into what the build expects: names of Inter, its l and G, and no letter U+01C4."""
+    """Turn Beonux Sans back into what the build expects: names of Inter, its l without a tail, and no letter U+01C4."""
     labels = (ROOT / "docs/typography-labels.tsv").read_text(encoding="utf-8")
-    small(source, target, LETTERS + WORDS.replace("Ǆ", "") + re.sub(r"\s", " ", labels), ["l", "G", "one", "period", "colon.case", "rrthook"])
+    small(source, target, LETTERS + WORDS.replace("Ǆ", "") + re.sub(r"\s", " ", labels), ["uni04CF", "l.ss02", "G.1", "one", "period", "colon.case", "rrthook"])
     font = TTFont(target, recalcTimestamp=False)
     for table in font["cmap"].tables:
-        table.cmap.update({ord("l"): "l", ord("G"): "G", 0xE092: "colon.case", 0xE05D: "rrthook"})
+        table.cmap.update({0xE092: "colon.case", 0xE05D: "rrthook"})
+    font["glyf"]["l"] = deepcopy(font["glyf"]["uni04CF"])
+    font["gvar"].variations["l"] = deepcopy(font["gvar"].variations["uni04CF"])
     for name in ("uni0425", "uni2179", "romanten"):
         for part in font["glyf"][name].components:
             part.glyphName = {"Chi": "X", "uni0445": "x"}.get(part.glyphName, part.glyphName)
@@ -112,13 +115,26 @@ class TestSans(unittest.TestCase):
         """l has a tail and G a spur. The letters that only look like an X have a drawing of their own."""
         font = self.built("beonux-sans.ttf")
         names, glyphs = font.getBestCmap(), font["glyf"]
-        self.assertEqual([names[ord(c)] for c in "lGH"], ["l.ss02", "G.1", "H"])
+        self.assertEqual([names[ord(c)] for c in "lGH"], ["l", "G", "H"])
+        self.assertEqual(glyphs["G"], glyphs["G.1"])
+        self.assertEqual([len(glyphs[name].coordinates) for name in ("l", "l.ss02", "uni04CF")], [16, 16, 4])
         self.assertEqual([part.glyphName for part in glyphs["uni01C4"].components], ["D", "Zcaron"])
         self.assertEqual(names[0x1C4], "uni01C4")
         self.assertEqual(font["hmtx"]["uni01C4"], font["hmtx"]["uni01F1"])
         for name, own, other in (("uni0425", "Chi", "X"), ("romanten", "Chi", "X"), ("uni2179", "uni0445", "x")):
             self.assertEqual([part.glyphName for part in glyphs[name].components], [own])
             self.assertEqual(glyphs[own], glyphs[other])
+
+    def test_a_bar_through_the_l_moves_with_its_stem(self):
+        """The dot of the ŀ stands beside the letter and stays. No width changes."""
+        before, after = TTFont(self.masters / "InterVariable.woff2"), self.built("beonux-sans.ttf")
+        self.addCleanup(before.close)
+        shift = after["glyf"]["l"].xMin - before["glyf"]["l"].xMin
+        self.assertLess(shift, 0)
+        for name, step in (("lslash", shift), ("uni019A", shift), ("lmidtilde", shift), ("ldot", 0)):
+            places = [font["glyf"][name].components[1].x for font in (before, after)]
+            self.assertEqual(places[1] - places[0], step, name)
+            self.assertEqual(before["hmtx"][name][0], after["hmtx"][name][0], name)
 
     def test_a_raised_colon_is_still_a_colon_in_a_pdf(self):
         """It has no number of its own that a PDF could keep instead. A sign that nothing else names keeps its one."""

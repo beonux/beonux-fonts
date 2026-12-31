@@ -4,11 +4,13 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
-- Steps for people who [come from another font](docs/USER-MANUAL.md#coming-from-another-font). The typography guide said that text from Inter keeps its line breaks; the l and the G are wider.
+- **Lines stay as they are**: text set in Inter breaks at the same words in Beonux Sans. The l and the G have the width they have in Inter, and CI compares every width and all kerning with the original.
+- Small corners in Beonux Display, such as the tail of the l, are closer to the curve that Lean checks.
+- Steps for people who [come from another font](docs/USER-MANUAL.md#coming-from-another-font).
 - **Fonts that go into documents**: Beonux Sans Mono may be embedded in a document, like the other fonts. Its files said "preview and print only", which the licence never asked for.
 - CI checks the licence of each file and the number of packages, and builds and uses the container for editors. [How to check who signed](docs/VERIFYING.md).
 - A [page](docs/USER-MANUAL.md) for people who only want to use the fonts.
-- **Packages for three systems**: recipes for Arch, Debian and Fedora are in `pkg/`. CI builds, installs, uses and removes each of them.
+- Packages for three systems: recipes for Arch, Debian and Fedora are in `pkg/`. CI builds, installs, uses and removes each of them.
 - A release makes itself from a signed tag, as a draft: the source, a list of its files, checksums and who built them. Without a tag it is a trial.
 - Pages for [decisions](docs/adr/README.md) and [dependencies](docs/DEPENDENCIES.md), and each check of CI with its command.
 - `make install` takes a `PREFIX`, `make uninstall` removes what it wrote, and a [page](docs/packaging.md) is for those who package the fonts.

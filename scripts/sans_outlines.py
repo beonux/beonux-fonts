@@ -60,6 +60,12 @@ def raised_flag(points, i, _box, _caption):
 
 REFINED = {"period": rounder_dot, "e": open_e, "a": open_a, "R": shorter_leg, "G.1": wider_bar, "one": raised_flag}
 
+GOLDEN = (1 + 5 ** .5) / 2
+# The letters whose own outline changes, and what of them moves. All others with an l or a G are made of these.
+REDRAWN = ("l", "G", "uni0193", "uni026C")
+# Their bar crosses the stem of the l, so it moves with the stem.
+CROSSED = ("lslash", "uni019A", "lmidtilde")
+
 
 def optical_points(points, name, caption):
     """Refine apertures, the R leg, the numeral flag and the rounded-square dot."""
@@ -71,8 +77,8 @@ def optical_points(points, name, caption):
     return [REFINED[name](points, i, box, caption) for i in range(len(points))]
 
 
-def draw_variable(font, name, caption=False):
-    """Rebuild the changed outline at every gvar peak and interpolate matching points."""
+def at_masters(font, name):
+    """Where the masters of a glyph are, and its points at each of them. The last four carry the metrics."""
     glyf = font["glyf"]
     source, control = glyf._getCoordinatesAndControls(name, font["hmtx"].metrics, None)
     tuples = font["gvar"].variations[name]
@@ -86,21 +92,106 @@ def draw_variable(font, name, caption=False):
             scalar = supportScalar(location, support)
             if scalar:
                 coords += delta * scalar
-        new_points = optical_points(coords[:-4], name, caption)
-        drawn = GlyphCoordinates(new_points + list(coords[-4:]))
-        drawn.toInt()
-        masters.append(drawn)
-    glyf[name].coordinates = GlyphCoordinates(masters[0][:-4])
+        masters.append([tuple(point) for point in coords])
+    return locations, masters
+
+
+def set_masters(font, name, locations, masters):
+    """Write the points of each master. The advance width in the metrics stays as it is."""
+    glyf, metrics = font["glyf"], font["hmtx"]
+    masters = [GlyphCoordinates(points) for points in masters]
+    for points in masters:
+        points.toInt()
+    if glyf[name].isComposite():
+        for part, (x, y) in zip(glyf[name].components, masters[0]):
+            part.x, part.y = x, y
+    else:
+        glyf[name].coordinates = GlyphCoordinates(masters[0][:-4])
     glyf[name].recalcBounds(glyf)
+    metrics[name] = metrics[name][0], glyf[name].xMin
     model = VariationModel(locations)
     deltas = model.getDeltas(masters)
     font["gvar"].variations[name] = [TupleVariation(s, list(d)) for s, d in zip(model.supports[1:], deltas[1:])]
 
 
+def draw_variable(font, name, caption=False):
+    """Rebuild the changed outline at every gvar peak and interpolate matching points."""
+    locations, masters = at_masters(font, name)
+    set_masters(font, name, locations, [optical_points(points[:-4], name, caption) + points[-4:] for points in masters])
+
+
+def alternates(font):
+    """The tailed l and the spurred G, and the letters made from them: features cv05 and cv10 of Inter."""
+    substitutions = font["GSUB"].table
+    found = {}
+    for feature in substitutions.FeatureList.FeatureRecord:
+        if feature.FeatureTag in {"cv05", "cv10"}:
+            for index in feature.Feature.LookupListIndex:
+                for table in substitutions.LookupList.Lookup[index].SubTable:
+                    found.update(getattr(table, "ExtSubTable", table).mapping)
+    return found
+
+
+def width_of(points):
+    """The advance width that the last four points of a master carry."""
+    return points[-3][0] - points[-4][0]
+
+
+def fitted(points, width, has_tail):
+    """Draw a letter within another width. Returns its points, and how far its stem moved.
+
+    The tail of the l gives the larger part of the golden ratio, and the space in front of the stem the smaller one.
+    """
+    excess = width_of(points) - width
+    shift = excess / GOLDEN ** 2
+    outline = points[:-4]
+    if has_tail:
+        # The last point of the straight right edge. The tail begins there, below it and to its right.
+        corner, foot = outline[6]
+        length = max(x for x, y in outline if y < foot) - corner
+        part = 1 - excess / GOLDEN / length
+        outline = [(corner + (x - corner) * part if y < foot and x > corner else x, y) for x, y in outline]
+    return [(x - shift, y) for x, y in outline], shift
+
+
+def redraw(font, name, drawing):
+    """Give a letter another drawing within the width it has. Returns how far its stem moved at each master."""
+    locations, old = at_masters(font, name)
+    others, new = at_masters(font, drawing)
+    assert locations == others, (name, drawing)
+    # The spurred G is no wider than the plain one, so only its empty space changes.
+    fits = [(points[:-4], 0) if name in {"G", "uni0193"} else fitted(points, width_of(kept), name == "l")
+            for kept, points in zip(old, new)]
+    font["glyf"][name] = deepcopy(font["glyf"][drawing])
+    set_masters(font, name, locations, [points + kept[-4:] for (points, _), kept in zip(fits, old)])
+    return [shift for _, shift in fits]
+
+
+def keep_widths(font):
+    """Draw the tailed l and the spurred G in the place of Inter's, and leave every width and all kerning as they are.
+
+    So a line set in Inter breaks at the same words in Beonux Sans.
+    """
+    drawings = alternates(font)
+    shifts = {name: redraw(font, name, drawings[name]) for name in REDRAWN if name in drawings}
+    for name in (one for one in CROSSED if one in drawings):
+        locations, masters = at_masters(font, name)
+        moved = [[points[0]] + [(x - shift, y) for x, y in points[1:-4]] + points[-4:]
+                 for points, shift in zip(masters, shifts["l"])]
+        set_masters(font, name, locations, moved)
+    glyf = font["glyf"]
+    for name in glyf.keys():
+        if glyf[name].isComposite():
+            glyf[name].recalcBounds(glyf)
+
+
 def preserve_script_forms(font):
-    """Give Greek, Cyrillic and Roman numerals an X of their own, which Beonux Display leaves whole."""
+    """Give Greek, Cyrillic and Roman numerals an X and an l of their own.
+
+    Beonux Display leaves that X whole, and that l has no tail.
+    """
     glyf, variations = font["glyf"], font["gvar"].variations
-    backups = {"X": "Chi", "x": "uni0445"}
+    backups = {"X": "Chi", "x": "uni0445", "l": "uni04CF"}
     for original, backup in backups.items():
         glyf[backup] = deepcopy(glyf[original])
         variations[backup] = deepcopy(variations[original])

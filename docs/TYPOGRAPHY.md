@@ -49,7 +49,9 @@ The original Beonux Edition brand lettering retains its own crossing.
 
 In Beonux Display, Lean checks the curves of every Latin letter in the three drawn weights, upright and italic, against the step 1/φ⁴, and the openings of X and x with the exceptions above. Both are measured in the finished files. The curves are held to 3/10 of a unit along the two sides of each corner. Lean also refuses the steps 1/φ³ and 1/φ⁵, except on a few small corners, where the grid of the font is too coarse to tell them apart. `make prove` prints how many.
 
-Reading text is not golden. Beonux Sans keeps the heights and the line height of Inter 4.1, and the widths of all letters but two: the l with its tail is about 14% wider, and the G with its spur about 1%, also under an accent. Text set in Inter needs one look at its line breaks. [Coming from another font](USER-MANUAL.md#coming-from-another-font) has the steps.
+Reading text is not golden. Beonux Sans keeps the heights, the line height, every width and all kerning of Inter 4.1, so a line set in Inter breaks at the same words. `make reproduce` compares them with Inter. [Coming from another font](USER-MANUAL.md#coming-from-another-font) has the steps.
+
+The l with a tail and the G with a spur are drawn within the widths of the plain letters. For the G nothing is lost, because only its empty space was wider. The l loses the difference at two places, shared by the golden ratio: its tail gets shorter by the larger part, 1/φ, and the space in front of the stem by the smaller one, 1/φ². The room behind the tail stays. The features `cv05`, `cv10` and `ss02` still give the wide drawings, as in Inter. In Beonux Sans Mono every letter has a whole cell, so its l keeps the long tail.
 
 ### Reproduce the checks
 

@@ -8,7 +8,7 @@ You need Git, Make and [uv](https://docs.astral.sh/uv/). `make prove` also needs
 | :--- | :--- | :--- |
 | Check & Test | `make test` | The README, checksums and sources; then every font: its name, credit, licence and characters |
 | | `make coverage bench` | Every line of every Python program runs in a test. The room each family takes, and how long a font needs to open |
-| Rebuild every font from source | `make reproduce` | Every font equals its rebuild, byte for byte. Needs a network |
+| Rebuild every font from source | `make reproduce` | Every font equals its rebuild, byte for byte, and lines keep the length they have in Inter. Needs a network |
 | Lean 4 | `make prove` | The measurements of every font |
 | Staged install | `make verify-install` | `make install` writes every listed font and its licence, unchanged |
 | Package for Debian, Fedora, Arch | `scripts/release.sh source`, `scripts/release.sh sums`, then the command in [pkg/try.sh](pkg/try.sh) | The package builds, brings the right files, is found by fontconfig, and leaves nothing when it is removed. Needs Docker |

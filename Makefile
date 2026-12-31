@@ -38,6 +38,7 @@ reproduce:
 	@RUN="$(RUN)" bash scripts/build-all.sh build/sources build/fonts
 	@cd build/fonts && grep -v '  beonux-lettering/' ../../fonts/SHA256SUMS | shasum -a 256 --quiet -c -
 	@echo "Every rebuilt font matches fonts/ byte for byte."
+	@$(RUN) scripts/compare-inter.py build/sources/inter fonts/beonux-sans
 
 fonts:
 	@rm -rf build/fonts

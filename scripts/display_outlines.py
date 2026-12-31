@@ -325,7 +325,16 @@ def sorted_ring(arm):
     return arm[first:] + arm[:first]
 
 
-def to_points(ring, error=.9):
+def closer(curve):
+    """How far a TrueType curve of Beonux Display may be from the one it stands for, in units of the font.
+
+    A small corner, as in the tail of the l, allows less.
+    """
+    (sx, sy), (ex, ey) = curve[0], curve[-1]
+    return min(.9, max(min(abs(ex - sx), abs(ey - sy)) / PHI ** 10, .3))
+
+
+def to_points(ring, limit=None):
     """Turn one contour, in every weight, into TrueType points and flags that match between the weights.
 
     The last digits of a calculation differ between computers, so they are cut before anything is chosen by them.
@@ -333,7 +342,8 @@ def to_points(ring, error=.9):
     points, flags = [[] for _ in ring], []
     for parts in zip(*ring):
         if len(parts[0]) == 4:
-            parts = curves_to_quadratic([[(round(x, 3), round(y, 3)) for x, y in p] for p in parts], [error] * len(parts))
+            parts = [[(round(x, 3), round(y, 3)) for x, y in part] for part in parts]
+            parts = curves_to_quadratic(parts, [limit(part) if limit else .9 for part in parts])
         for found, part in zip(points, parts):
             found.extend((round(x, 6), round(y, 6)) for x, y in part[:-1])
         flags += [1] + [0] * (len(parts[0]) - 2)
