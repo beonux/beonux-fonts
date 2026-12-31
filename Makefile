@@ -59,7 +59,7 @@ uninstall:
 
 # Every listed font and its licence arrive, unchanged. pkg/try.sh also takes them away again.
 verify-install:
-	@stage="$$(mktemp -d)" && \
+	@stage="$(CURDIR)/build/stage" && \
 		$(MAKE) --no-print-directory install DESTDIR="$$stage" && \
 		for family in $(INSTALLED); do \
 			for file in fonts/$$family/*.ttf; do cmp "$$file" "$$stage/usr/share/$$file" || exit 1; done; \

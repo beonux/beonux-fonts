@@ -27,7 +27,7 @@ wanted() {
 debian() {
     export DEBIAN_FRONTEND=noninteractive
     apt-get update -qq
-    apt-get install -y -qq --no-install-recommends dpkg-dev make fontconfig > /dev/null
+    apt-get install -y -qq --no-install-recommends build-essential fontconfig > /dev/null
     wanted > "$work/files"
     cp -r /repo/pkg/debian "$work/$name-$version/debian"
     (cd "$work/$name-$version" && dpkg-buildpackage -b -us -uc -nc)
@@ -42,7 +42,7 @@ fedora() {
     mkdir -p "$work/rpm/SOURCES"
     cp "$archive" "$work/rpm/SOURCES/"
     rpmbuild -bb --define "_topdir $work/rpm" "/repo/pkg/fedora/$name.spec"
-    dnf install -y -q "$work"/rpm/RPMS/noarch/"$name-$version"-*.rpm > /dev/null
+    dnf install -y -q "$work/rpm/RPMS/noarch/$name-$version"-*.rpm > /dev/null
     listed() { rpm -ql "$name"; }
     remove() { rpm -e "$name"; }
 }
@@ -56,7 +56,7 @@ arch() {
     chown -R nobody "$work/arch"
     chmod 755 "$work"
     (cd "$work/arch" && runuser -u nobody -- env HOME="$work/arch" makepkg --nodeps --noconfirm)
-    pacman -U --noconfirm --noprogressbar "$work"/arch/"$name-$version"-*.pkg.tar.*
+    pacman -U --noconfirm --noprogressbar "$work/arch/$name-$version"-*.pkg.tar.*
     listed() { pacman -Qlq "$name"; }
     remove() { pacman -R --noconfirm "$name" > /dev/null; }
 }
