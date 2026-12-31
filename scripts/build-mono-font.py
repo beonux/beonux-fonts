@@ -168,10 +168,8 @@ def style_names(source, style):
     return names
 
 
-def build_style(source, style, output):
-    """Write one static font with every character of the master plus the box drawings."""
-    weight, italic = STYLES[style]
-    cut = Cut(source, weight, italic)
+def drawings(cut):
+    """Every character of the master in its cell, the box drawings, and which character has which."""
     glyphs, cmap = {".notdef": TTGlyphPen(None).glyph()}, {}
     for code, name in sorted(cut.names.items()):
         cmap[code] = name if name not in glyphs else f"u{code:04X}"
@@ -179,6 +177,26 @@ def build_style(source, style, output):
     for code, glyph in box_glyphs(CELL, ASCENT, DESCENT).items():
         cmap[code] = f"u{code:04X}"
         glyphs[cmap[code]] = glyph
+    return glyphs, cmap
+
+
+def set_weight(builder, source, weight, italic):
+    """The marks by which programs know a bold and an italic font, and that every character is as wide as the others."""
+    selection = 0x01 * italic | 0x20 * (weight == 700) or 0x40
+    builder.setupOS2(version=4, sTypoAscender=ASCENT, sTypoDescender=DESCENT, usWinAscent=ASCENT, usWinDescent=-DESCENT,
+                     usWeightClass=weight, fsType=0, fsSelection=selection | 0x80, xAvgCharWidth=CELL,
+                     sxHeight=source["OS/2"].sxHeight, sCapHeight=source["OS/2"].sCapHeight)
+    builder.font["OS/2"].panose.bFamilyType = 2
+    builder.font["OS/2"].panose.bProportion = 9
+    script_metrics(builder.font)
+    builder.setupPost(isFixedPitch=1, italicAngle=-9.4 * italic)
+    builder.font["head"].macStyle = 1 * (weight == 700) | 2 * italic
+
+
+def build_style(source, style, output):
+    """Write one static font with every character of the master plus the box drawings."""
+    weight, italic = STYLES[style]
+    glyphs, cmap = drawings(Cut(source, weight, italic))
     builder = FontBuilder(EM, isTTF=True)
     builder.setupGlyphOrder(list(glyphs))
     builder.setupCharacterMap(cmap)
@@ -187,15 +205,7 @@ def build_style(source, style, output):
     builder.setupHorizontalMetrics({n: (CELL, getattr(table[n], "xMin", 0)) for n in glyphs})
     builder.setupHorizontalHeader(ascent=ASCENT, descent=DESCENT)
     builder.setupNameTable(style_names(source, style))
-    selection = (0x01 if italic else 0) | (0x20 if weight == 700 else 0) or 0x40
-    builder.setupOS2(version=4, sTypoAscender=ASCENT, sTypoDescender=DESCENT, usWinAscent=ASCENT, usWinDescent=-DESCENT,
-                     usWeightClass=weight, fsType=0, fsSelection=selection | 0x80, xAvgCharWidth=CELL,
-                     sxHeight=source["OS/2"].sxHeight, sCapHeight=source["OS/2"].sCapHeight)
-    builder.font["OS/2"].panose.bFamilyType = 2
-    builder.font["OS/2"].panose.bProportion = 9
-    script_metrics(builder.font)
-    builder.setupPost(isFixedPitch=1, italicAngle=-9.4 if italic else 0)
-    builder.font["head"].macStyle = (1 if weight == 700 else 0) | (2 if italic else 0)
+    set_weight(builder, source, weight, italic)
     builder.font["head"].created = builder.font["head"].modified = source["head"].modified
     builder.font.recalcTimestamp = False
     builder.save(output / f"BeonuxSansMono-{style}.ttf")

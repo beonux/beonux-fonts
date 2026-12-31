@@ -1,10 +1,16 @@
 """The code that draws and measures Beonux Display, on a few letters."""
 import unittest
+from itertools import combinations
 
 from fontTools.ttLib import TTFont
 from programs import ENDINGS, FONTS, LETTERS, display_tree, load
 
 display_facts, outlines = load("display_facts"), load("display_outlines")
+
+
+def leaning(points, slant):
+    """The same points in a slanted letter."""
+    return tuple((x + slant * y, y) for x, y in points)
 
 
 class TestBuild(unittest.TestCase):
@@ -87,11 +93,11 @@ class TestCrossing(unittest.TestCase):
     def test_the_opening_is_golden(self):
         """It is the stroke divided by the third power of phi, for an upright x and for a slanted one."""
         for slant in (0, .2):
-            letter = [[tuple((x + slant * y, y) for x, y in part) for part in whole_x(200, 1000, 900)[0]]]
+            letter = [[leaning(part, slant) for part in whole_x(200, 1000, 900)[0]]]
             arms = [[part[0] for part in arm] for arm in outlines.crossing(letter, slant, 3)]
-            self.assertEqual([len(arm) for arm in arms], [4] * 4)
-            upright = [[(x - slant * y, y) for x, y in arm] for arm in arms]
-            opening = min(outlines.gap(a, b) for i, a in enumerate(upright) for b in upright[:i])
+            self.assertEqual(list(map(len, arms)), [4] * 4)
+            upright = [leaning(arm, -slant) for arm in arms]
+            opening = min(outlines.gap(a, b) for a, b in combinations(upright, 2))
             foot = sorted(x for x, y in upright[0] if abs(y) < 1e-6)
             self.assertAlmostEqual(opening, (foot[1] - foot[0]) / outlines.PHI ** 3, delta=.01)
 

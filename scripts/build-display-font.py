@@ -116,6 +116,21 @@ def name_weights(font, italic):
                           {"tag": "ital", "name": "Italic", "ordering": 1, "values": [slope]}])
 
 
+def redraw_all(font):
+    """Draw every glyph anew, and tell the metrics where each begins."""
+    slant = tan(radians(-font["post"].italicAngle))
+    simple = [n for n in font.getGlyphOrder() if font["glyf"][n].numberOfContours > 0]
+    drawings = {n: (draw(font, n, slant), [m[-4:] for m in weights_of(font, n)]) for n in simple}
+    for name, (drawn, sides) in drawings.items():
+        put(font, name, drawn, sides)
+    for name in font.getGlyphOrder():
+        glyph = font["glyf"][name]
+        if glyph.isComposite():
+            glyph.recalcBounds(font["glyf"])
+        # The left edge of a slanted curve moves, and FreeType shifts a glyph whose edge is not the one given here.
+        font["hmtx"][name] = font["hmtx"][name][0], getattr(glyph, "xMin", 0)
+
+
 def build(source, output, web=None):
     """Build the upright and the italic, and a copy for websites if a folder for it is given."""
     output.mkdir(parents=True, exist_ok=True)
@@ -125,17 +140,7 @@ def build(source, output, web=None):
         spell_out(font)
         # Optimising would leave out points again, and not the same ones on every computer.
         font = instantiateVariableFont(font, {"opsz": SIZE}, optimize=False)
-        slant = tan(radians(-font["post"].italicAngle))
-        simple = [n for n in font.getGlyphOrder() if font["glyf"][n].numberOfContours > 0]
-        drawings = {n: (draw(font, n, slant), [m[-4:] for m in weights_of(font, n)]) for n in simple}
-        for name, (drawn, sides) in drawings.items():
-            put(font, name, drawn, sides)
-        for name in font.getGlyphOrder():
-            glyph = font["glyf"][name]
-            if glyph.isComposite():
-                glyph.recalcBounds(font["glyf"])
-            # The left edge of a slanted curve moves, and FreeType shifts a glyph whose edge is not the one given here.
-            font["hmtx"][name] = font["hmtx"][name][0], getattr(glyph, "xMin", 0)
+        redraw_all(font)
         set_names(font, italic)
         name_weights(font, italic)
         font.save(output / f"beonux-display{ending}.ttf")

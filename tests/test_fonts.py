@@ -150,15 +150,18 @@ class TestFonts(unittest.TestCase):
                 self.assertEqual(counts[0][:2], [4, 4])
                 self.assertEqual(counts[0][2:], counts[1][2:])
 
+    def cut_letters(self, font):
+        """The letters that are an x with four arms, or have one in them."""
+        names, glyphs = font.getBestCmap(), font["glyf"]
+        arms = {names[ord("x")], names[ord("X")]}
+        cut = {code for code, name in names.items() if arms & {name, *glyphs[name].getComponentNames(glyphs)}}
+        return {code for code in cut if unicodedata.category(chr(code)) in ("Lu", "Ll")}
+
     def test_display_only_cuts_x_and_has_every_currency(self):
         """The cut is our one signature: x and X, also with accents, and no other letter."""
         for ending in ("", "-italic"):
             with TTFont(FONTS / f"beonux-display/beonux-display{ending}.ttf") as font:
-                names, glyphs = font.getBestCmap(), font["glyf"]
-                arms = {names[ord("x")], names[ord("X")]}
-                cut = {code for code, name in names.items()
-                       if name in arms or glyphs[name].isComposite() and arms & set(glyphs[name].getComponentNames(glyphs))}
-                letters = {code for code in cut if unicodedata.category(chr(code)) in ("Lu", "Ll")}
+                names, letters = font.getBestCmap(), self.cut_letters(font)
                 self.assertEqual({unicodedata.normalize("NFD", chr(code))[0] for code in letters}, {"x", "X"})
                 self.assertTrue({ord(c) for c in "xX\u1e8a\u1e8b\u1e8c\u1e8d"} <= letters)
                 self.assertEqual([c for c in "$\u00a2\u00a3\u00a5\u20ac\u20b9\u20bd\u20a9\u20bf\u20ba\u20ab\u20b4\u20aa\u20a6" if ord(c) not in names], [])

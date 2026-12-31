@@ -65,19 +65,29 @@ class TestMono(unittest.TestCase):
 class TestBuild(unittest.TestCase):
     """The code, on a few letters of Beonux Sans."""
 
+    def few_letters(self, text, folder):
+        """Beonux Sans with these letters only."""
+        folder.mkdir()
+        for ending in ("", "-italic"):
+            font = TTFont(ROOT / f"fonts/beonux-sans/beonux-sans{ending}.ttf")
+            subsetter = Subsetter(Options(layout_features=["*"], name_IDs=["*"], notdef_outline=True, glyph_names=True))
+            subsetter.populate(text=text, glyphs=["l", "zero.slash"])  # the builder asks for these by name
+            subsetter.subset(font)
+            font.save(folder / f"beonux-sans{ending}.ttf")
+
+    def compare_with_release(self, path):
+        """Every letter is drawn as in the font of the release."""
+        with TTFont(path) as font, TTFont(FOLDER / path.name) as release:
+            for code, name in font.getBestCmap().items():
+                self.assertEqual(font["glyf"][name], release["glyf"][release.getBestCmap()[code]], (path.name, name))
+
     def test_a_small_font_is_built(self):
         """Letters with slabs, with an accent, a fraction, a space and a wide sign, all in one cell, in twelve styles."""
         module = builder()
         text = "HlIijȷrtfsémW%½0- 8"
         with tempfile.TemporaryDirectory() as folder:
             small, output = Path(folder) / "small", Path(folder) / "output"
-            small.mkdir()
-            for ending in ("", "-italic"):
-                font = TTFont(ROOT / f"fonts/beonux-sans/beonux-sans{ending}.ttf")
-                subsetter = Subsetter(Options(layout_features=["*"], name_IDs=["*"], notdef_outline=True, glyph_names=True))
-                subsetter.populate(text=text, glyphs=["l", "zero.slash"])  # the builder asks for these by name
-                subsetter.subset(font)
-                font.save(small / f"beonux-sans{ending}.ttf")
+            self.few_letters(text, small)
             styles = {"Medium": (500, False), "BoldItalic": (700, True)}
             with mock.patch.object(module, "STYLES", styles), mock.patch.object(sys, "argv", ["build", str(small), str(output)]):
                 module.command()
@@ -91,9 +101,7 @@ class TestBuild(unittest.TestCase):
             for path in output.iterdir():
                 self.assertEqual((Path(folder) / "all" / path.name).read_bytes(), path.read_bytes(), path.name)
             for path in (Path(folder) / "all").iterdir():
-                with TTFont(path) as font, TTFont(FOLDER / path.name) as release:
-                    for code, name in font.getBestCmap().items():
-                        self.assertEqual(font["glyf"][name], release["glyf"][release.getBestCmap()[code]], (path.name, name))
+                self.compare_with_release(path)
 
     def test_box_lines_meet_squarely(self):
         """How far a rail runs past the centre, for a plain line, a crossing with one line and one with two."""

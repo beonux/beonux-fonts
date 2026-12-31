@@ -107,12 +107,22 @@ def turns_once(parts, slant):
     return one_way and all(min(way) > -1 or max(way) < 1 for way in zip(*steps))
 
 
+def along(ways, slant):
+    """How much of the straight lines runs in this slant. Short ones do not count."""
+    return sum(abs(y) for x, y in ways if abs(y) > 20 and abs(x - slant * y) < LEVEL * abs(y))
+
+
 def lean_of(letter, slant):
     """The slant of a glyph. Signs such as a square stand upright in the italic too."""
-    ways = [[part[1][0] - part[0][0], part[1][1] - part[0][1]] for ring in letter for part in ring if len(part) == 2]
-    plumb = sum(abs(y) for x, y in ways if abs(y) > 20 and abs(x) < LEVEL * abs(y))
-    leaning = sum(abs(y) for x, y in ways if abs(y) > 20 and abs(x - slant * y) < LEVEL * abs(y))
-    return 0 if plumb > leaning else slant
+    straight = [part for ring in letter for part in ring if len(part) == 2]
+    ways = [(bx - ax, by - ay) for (ax, ay), (bx, by) in straight]
+    return 0 if along(ways, 0) > along(ways, slant) else slant
+
+
+def is_round(ways, lean):
+    """Whether these ways from the centre are equally long, within the grid, once the slant is taken out."""
+    radii = [hypot(x - lean * y, y) for x, y in ways]
+    return max(radii) - min(radii) < max(.012 * max(radii), 1.5)
 
 
 def is_circle(ring):
@@ -120,13 +130,9 @@ def is_circle(ring):
     if any(len(part) != 3 for part in ring):
         return False
     points = [p for part in ring for p in (part[0], middle(part))]
-    centre = [(min(p[i] for p in points) + max(p[i] for p in points)) / 2 for i in (0, 1)]
-    ways = [(x - centre[0], y - centre[1]) for x, y in points]
-    for lean in range(41):
-        radii = [hypot(x - lean / 200 * y, y) for x, y in ways]
-        if max(radii) - min(radii) < max(.012 * max(radii), 1.5):
-            return True
-    return False
+    across, up = ((min(line) + max(line)) / 2 for line in zip(*points))
+    ways = [(x - across, y - up) for x, y in points]
+    return any(is_round(ways, lean / 200) for lean in range(41))
 
 
 def middle(part):

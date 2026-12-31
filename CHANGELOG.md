@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+- A release has its list of files as CycloneDX too, beside SPDX.
+- No function is over a limit of the standard any more.
 - **Lines stay as they are**: text set in Inter breaks at the same words in Beonux Sans. The l and the G have the width they have in Inter, and CI compares every width and all kerning with the original.
 - Small corners in Beonux Display, such as the tail of the l, are closer to the curve that Lean checks.
 - Steps for people who [come from another font](docs/USER-MANUAL.md#coming-from-another-font).

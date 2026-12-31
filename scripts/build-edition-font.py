@@ -48,96 +48,128 @@ def stroke(pen, start, end, radius):
     pen.closePath()
 
 
-def edition_master(original, weight):
-    """Construct one compatible master, retaining the original Latin outlines."""
-    font = instantiateVariableFont(original, {"wght": weight}, inplace=False)
-    glyphs, metrics = font["glyf"], font["hmtx"]
-    cmap = font.getBestCmap().copy()
-    radius = (glyphs["period"].xMax - glyphs["period"].xMin) / 2
-    order = list(font.getGlyphOrder())
+# The accents as lines through these points. The two dots are drawn as dots.
+STROKES = {"acutecomb": [(-52, 20), (49, 104)], "gravecomb": [(-49, 104), (52, 20)],
+           "circumflexcomb": [(-108, 18), (0, 100), (108, 18)],
+           "cedillacomb": [(13, 0), (-36, -60), (41, -79), (36, -125), (-43, -153)]}
 
-    def add(name, pen, advance, char=None):
+
+def component(pen, name, x=0, y=0, scale=1):
+    """Reuse a master glyph with horizontal scaling and an accent offset."""
+    pen.addComponent(name, (scale, 0, 0, 1, x, y))
+
+
+def lines(pen, vertices, rad):
+    """Connect a sequence of optical drawing points with round terminals."""
+    for a, b in itertools.pairwise(vertices):
+        stroke(pen, a, b, rad)
+
+
+class Master:
+    """One weight of the original lettering, which gets the letters that it lacks."""
+
+    def __init__(self, original, weight):
+        """Take one weight out of the variable font."""
+        self.font = instantiateVariableFont(original, {"wght": weight}, inplace=False)
+        self.glyphs, self.metrics = self.font["glyf"], self.font["hmtx"]
+        self.cmap, self.order = self.font.getBestCmap().copy(), list(self.font.getGlyphOrder())
+        self.radius = (self.glyphs["period"].xMax - self.glyphs["period"].xMin) / 2
+
+    def pen(self):
+        """A new drawing that may reuse the others."""
+        return TTGlyphPen(self.glyphs)
+
+    def add(self, name, pen, advance, char=None):
         """Register the outline, horizontal metrics and optional Unicode mapping."""
         glyph = pen.glyph()
-        glyphs[name] = glyph
-        glyph.recalcBounds(glyphs)
-        metrics[name] = (advance, getattr(glyph, "xMin", 0))
-        if name not in order:
-            order.append(name)
+        self.glyphs[name] = glyph
+        glyph.recalcBounds(self.glyphs)
+        self.metrics[name] = (advance, getattr(glyph, "xMin", 0))
+        if name not in self.order:
+            self.order.append(name)
         if char:
-            cmap[ord(char)] = name
+            self.cmap[ord(char)] = name
 
-    def component(pen, name, x=0, y=0, scale=1):
-        """Reuse a master glyph with horizontal scaling and an accent offset."""
-        pen.addComponent(name, (scale, 0, 0, 1, x, y))
+    def add_accents(self):
+        """Draw the accents alone."""
+        for char, name in ACCENTS.items():
+            pen = self.pen()
+            if name in STROKES:
+                lines(pen, STROKES[name], self.radius * .70)
+            else:
+                for x in (-90, 90):
+                    stroke(pen, (x, 44), (x, 44), self.radius * .79)
+            self.add(name, pen, 0, char)
 
-    def lines(pen, vertices, rad):
-        """Connect a sequence of optical drawing points with round terminals."""
-        for a, b in itertools.pairwise(vertices):
-            stroke(pen, a, b, rad)
+    def add_dotless(self):
+        """Keep the original i stem; an accent replaces its dot."""
+        dotless = deepcopy(self.glyphs["i"])
+        stop = dotless.endPtsOfContours[0] + 1
+        dotless.coordinates = GlyphCoordinates(dotless.coordinates[:stop])
+        dotless.flags = dotless.flags[:stop]
+        dotless.endPtsOfContours = [stop - 1]
+        dotless.numberOfContours = 1
+        self.glyphs["dotlessi"] = dotless
+        self.metrics["dotlessi"] = self.metrics["i"]
+        self.order.append("dotlessi")
+        self.cmap[0x131] = "dotlessi"
 
-    for char, name in ACCENTS.items():
-        pen = TTGlyphPen(glyphs)
-        if name == "dieresiscomb":
-            for x in (-90, 90):
-                stroke(pen, (x, 44), (x, 44), radius * .79)
-        else:
-            path = {"acutecomb": [(-52, 20), (49, 104)], "gravecomb": [(-49, 104), (52, 20)],
-                    "circumflexcomb": [(-108, 18), (0, 100), (108, 18)],
-                    "cedillacomb": [(13, 0), (-36, -60), (41, -79), (36, -125), (-43, -153)]}[name]
-            lines(pen, path, radius * .70)
-        add(name, pen, 0, char)
+    def add_letters(self):
+        """Put each accent over its letter, or below it."""
+        for char in LETTERS:
+            letter, accent = unicodedata.normalize("NFD", char)
+            base = "dotlessi" if letter == "i" else letter
+            box = self.glyphs[base]
+            box.recalcBounds(self.glyphs)
+            x = round((box.xMin + box.xMax) / 2)
+            y = box.yMin + 14 if accent == "\u0327" else box.yMax + 66
+            pen = self.pen()
+            component(pen, base)
+            component(pen, ACCENTS[accent], x, y)
+            self.add(agl.UV2AGL[ord(char)], pen, self.metrics[letter][0], char)
 
-    # Keep the original i stem; an accent replaces its dot.
-    dotless = deepcopy(glyphs["i"])
-    stop = dotless.endPtsOfContours[0] + 1
-    dotless.coordinates = GlyphCoordinates(dotless.coordinates[:stop])
-    dotless.flags = dotless.flags[:stop]
-    dotless.endPtsOfContours = [stop - 1]
-    dotless.numberOfContours = 1
-    glyphs["dotlessi"] = dotless
-    metrics["dotlessi"] = metrics["i"]
-    order.append("dotlessi")
-    cmap[0x131] = "dotlessi"
+    def add_ligatures(self):
+        """Share a single upright between the bowl and the E in the French ligatures."""
+        for char, bowl, arm in [("Œ", "O", "E"), ("œ", "o", "e")]:
+            pen = self.pen()
+            component(pen, bowl, scale=.76)
+            offset = round(.76 * self.glyphs[bowl].xMax - .70 * self.glyphs[arm].xMin - self.radius)
+            component(pen, arm, offset, scale=.70)
+            self.add(agl.UV2AGL[ord(char)], pen, round(offset + .70 * self.metrics[arm][0]), char)
 
-    for char in LETTERS:
-        letter, accent = unicodedata.normalize("NFD", char)
-        base = "dotlessi" if letter == "i" else letter
-        box = glyphs[base]
-        box.recalcBounds(glyphs)
-        x = round((box.xMin + box.xMax) / 2)
-        y = box.yMin + 14 if accent == "\u0327" else box.yMax + 66
-        pen = TTGlyphPen(glyphs)
-        component(pen, base)
-        component(pen, ACCENTS[accent], x, y)
-        add(agl.UV2AGL[ord(char)], pen, metrics[letter][0], char)
+    def add_signs(self):
+        """The Q, whose short diagonal exit through the bowl distinguishes the Edition, the guillemets and the spaces."""
+        pen = self.pen()
+        self.glyphs["O"].draw(pen, self.glyphs)
+        stroke(pen, (515, 175), (777, -72), self.radius * .84)
+        self.add("Q", pen, 876)
+        for char, direction in [("«", -1), ("»", 1)]:
+            pen = self.pen()
+            for x in (157, 321):
+                lines(pen, [(x-direction*43, 402), (x+direction*55, 262),
+                            (x-direction*43, 122)], self.radius * .78)
+            self.add(agl.UV2AGL[ord(char)], pen, 476, char)
+        for char, width in [("\u00a0", self.metrics["space"][0]), ("\u202f", 175)]:
+            self.add(f"uni{ord(char):04X}", self.pen(), width, char)
 
-    # Share a single upright between the bowl and the E in the French ligatures.
-    for char, bowl, arm in [("Œ", "O", "E"), ("œ", "o", "e")]:
-        pen = TTGlyphPen(glyphs)
-        component(pen, bowl, scale=.76)
-        offset = round(.76 * glyphs[bowl].xMax - .70 * glyphs[arm].xMin - radius)
-        component(pen, arm, offset, scale=.70)
-        add(agl.UV2AGL[ord(char)], pen, round(offset + .70 * metrics[arm][0]), char)
+    def finished(self):
+        """The font with all of them."""
+        self.font.setGlyphOrder(self.order)
+        for table in self.font["cmap"].tables:
+            if table.isUnicode():
+                table.cmap = dict(self.cmap)
+        return self.font
 
-    # A short diagonal exit through the bowl distinguishes the Edition Q.
-    pen = TTGlyphPen(glyphs)
-    glyphs["O"].draw(pen, glyphs)
-    stroke(pen, (515, 175), (777, -72), radius * .84)
-    add("Q", pen, 876)
-    for char, direction in [("«", -1), ("»", 1)]:
-        pen = TTGlyphPen(glyphs)
-        for x in (157, 321):
-            lines(pen, [(x-direction*43, 402), (x+direction*55, 262),
-                        (x-direction*43, 122)], radius * .78)
-        add(agl.UV2AGL[ord(char)], pen, 476, char)
-    for char, width in [("\u00a0", metrics["space"][0]), ("\u202f", 175)]:
-        add(f"uni{ord(char):04X}", TTGlyphPen(glyphs), width, char)
-    font.setGlyphOrder(order)
-    for table in font["cmap"].tables:
-        if table.isUnicode():
-            table.cmap = dict(cmap)
-    return font
+
+def edition_master(original, weight):
+    """Construct one compatible master, retaining the original Latin outlines."""
+    master = Master(original, weight)
+    master.add_accents()
+    master.add_dotless()
+    master.add_letters()
+    master.add_ligatures()
+    master.add_signs()
+    return master.finished()
 
 
 def build(output):

@@ -42,24 +42,22 @@ def rail_offsets(style):
     return (-LIGHT, LIGHT) if style == "DOUBLE" else (0,)
 
 
+# The two sides that cross a rail, by the way it goes: the one of its first line and the one of its second.
+ACROSS = {"l": "du", "r": "du", "u": "lr", "d": "lr"}
+OPPOSITE = {"l": "r", "r": "l", "u": "d", "d": "u"}
+HALF = {"HEAVY": HEAVY / 2, "LIGHT": LIGHT / 2, "SINGLE": LIGHT / 2}
+
+
 def rail_start(side, offset, sides):
     """Say how far a rail runs past the centre so that corners meet squarely."""
-    half = LIGHT / 2
-    first, second = ("d", "u") if side in "lr" else ("l", "r")
-    opposite = {"l": "r", "r": "l", "u": "d", "d": "u"}[side]
-    crossing = [sides[s] for s in (first, second) if s in sides]
-    if not crossing:
-        return 0
+    crossing = [sides[s] for s in ACROSS[side] if s in sides]
     if "DOUBLE" not in crossing:
-        return max(HEAVY / 2 if style == "HEAVY" else half for style in crossing)
-    if not offset:
-        if opposite in sides:
-            return 0
-        return half - LIGHT if len(crossing) == 2 else LIGHT + half
-    near = first if offset < 0 else second
-    if near in sides:
-        return half - LIGHT
-    return LIGHT + half
+        return max((HALF[style] for style in crossing), default=0)
+    if not offset and OPPOSITE[side] in sides:
+        return 0
+    # The rail stops at the nearer one of two lines, or goes on to the further one.
+    is_met = ACROSS[side][offset > 0] in sides if offset else len(crossing) == 2
+    return LIGHT / 2 - LIGHT if is_met else LIGHT + LIGHT / 2
 
 
 def line_glyph(name, width, top, foot):

@@ -44,20 +44,24 @@ class Shaper:
         """Remember the fault, and open each font only once."""
         self.fault, self.fonts = fault, {}
 
-    def __call__(self, command, text):
-        """Answer as `hb-shape --output-format=json` does."""
-        assert command[0] == "hb-shape" and text
-        path, words, features = command[1], unicodedata.normalize("NFC", command[2]), command[-1]
+    def opened(self, path):
+        """The names and the widths of a font."""
         if path not in self.fonts:
             with TTFont(path) as font:
                 self.fonts[path] = font.getBestCmap(), font["hmtx"].metrics
-        names, metrics = self.fonts[path]
+        return self.fonts[path]
+
+    def __call__(self, command, text):
+        """Answer as `hb-shape --output-format=json` does."""
+        assert command[0] == "hb-shape" and text
+        words, features = unicodedata.normalize("NFC", command[2]), command[-1]
+        names, metrics = self.opened(command[1])
         found = [names.get(ord(char), ".notdef") for char in words]
         if self.fault == "accent" and words != command[2]:
             found.append("acutecomb")
         if "tnum" in features:  # figures that share one width, unless the fault is that they do not
             return json.dumps([{"g": name, "ax": 1000 + (self.fault == "clock" and name == "one")} for name in found])
-        return json.dumps([{"g": name, "ax": metrics[name][0] if name in metrics else 0} for name in found])
+        return json.dumps([{"g": name, "ax": metrics.get(name, (0,))[0]} for name in found])
 
 
 class TestSans(unittest.TestCase):
