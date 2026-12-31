@@ -180,7 +180,7 @@ Beonux Sans draws Latin, Greek and Cyrillic. When text needs another script, the
 
 ## Configuration
 
-The rule that picks a font for each language is [60-beonux.conf](https://github.com/beonux/beonux-settings/blob/feat/v0.0.1/etc/fonts/conf.d/60-beonux.conf) in beonux-settings. The [typography guide](docs/TYPOGRAPHY.md) lists sizes and weights for each role.
+The rule that picks a font for each language is [60-beonux.conf](https://github.com/beonux/beonux-core/blob/feat/v0.0.1/mkosi.extra/etc/fonts/conf.d/60-beonux.conf) in beonux-core. The [typography guide](docs/TYPOGRAPHY.md) lists sizes and weights for each role.
 
 ---
 
