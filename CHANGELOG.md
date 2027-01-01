@@ -4,12 +4,21 @@ All notable changes to this project will be documented in this file.
 
 ## [0.0.1] - Unreleased
 
+### Highlights
+
+* **Your lines stay as they are**: text set in Inter breaks at the same words in Beonux Sans, and a check compares every width.
+* **One family for many scripts**: 170 fonts for other languages, symbols and emoji stand beside Beonux Sans, a cut for the terminal, a serif and a face for titles.
+* **Built from public sources**: a check builds the fonts again from the originals and compares them byte for byte. Only the brand lettering is drawn by us alone.
+* **Free to use and to put into documents**: the fonts are under the SIL Open Font License.
+
+### Changes
+
 - A release has its list of files as CycloneDX too, beside SPDX.
 - No function is over a limit of the standard any more.
-- **Lines stay as they are**: text set in Inter breaks at the same words in Beonux Sans. The l and the G have the width they have in Inter, and CI compares every width and all kerning with the original.
+- The l and the G have the width they have in Inter, and CI compares every width and all kerning with the original.
 - Small corners in Beonux Display, such as the tail of the l, are closer to the curve that Lean checks.
 - Steps for people who [come from another font](docs/USER-MANUAL.md#coming-from-another-font).
-- **Fonts that go into documents**: Beonux Sans Mono may be embedded in a document, like the other fonts. Its files said "preview and print only", which the licence never asked for.
+- All fonts may be embedded in a document.
 - CI checks the licence of each file and the number of packages, and builds and uses the container for editors. [How to check who signed](docs/VERIFYING.md).
 - A [page](docs/USER-MANUAL.md) for people who only want to use the fonts.
 - Packages for three systems: recipes for Arch, Debian and Fedora are in `pkg/`. CI builds, installs, uses and removes each of them.
@@ -17,8 +26,7 @@ All notable changes to this project will be documented in this file.
 - Pages for [decisions](docs/adr/README.md) and [dependencies](docs/DEPENDENCIES.md), and each check of CI with its command.
 - `make install` takes a `PREFIX`, `make uninstall` removes what it wrote, and a [page](docs/packaging.md) is for those who package the fonts.
 - Reserve the font name Beonux. Everyone may change the fonts and share them, under another name.
-- **Every font in one place**: Beonux Sans, Beonux Sans Mono, 170 language, symbol and emoji fonts, and the brand lettering with Beonux Edition.
-- **Built from public sources**: CI rebuilds every font and compares it byte for byte. The brand lettering is original artwork and has no outside source.
+- Every font in one place: Beonux Sans, Beonux Sans Mono, 170 language, symbol and emoji fonts, and the brand lettering with Beonux Edition.
 - Check the measurements of every font with Lean.
 - Install the brand lettering with the system.
 - Give normal text a whole x. The cut belongs to titles, in Beonux Display and the brand lettering.

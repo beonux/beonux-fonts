@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import os
 import re
 import shutil
 import subprocess
@@ -11,6 +12,8 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+# The tests say themselves whether a tag is there, also when GitHub runs them for one.
+BRANCH = {**os.environ, "GITHUB_REF_TYPE": "branch"}
 
 
 class TestRelease(unittest.TestCase):
@@ -34,7 +37,7 @@ class TestRelease(unittest.TestCase):
 
     def run_in_copy(self, *words: str) -> str:
         """Run a program in the copy, and return what it prints."""
-        done = subprocess.run(words, cwd=self.copy, capture_output=True, text=True, check=False)
+        done = subprocess.run(words, cwd=self.copy, env=BRANCH, capture_output=True, text=True, check=False)
         self.assertEqual(done.returncode, 0, done.stderr)
         return done.stdout
 
@@ -77,6 +80,19 @@ class TestRelease(unittest.TestCase):
         self.assertTrue(notes.rstrip().endswith("/commits/v0.0.1"), notes[-90:])
         self.run_in_copy("git", "-c", "tag.gpgsign=false", "tag", "v0.0.0")
         self.assertIn("/compare/v0.0.0...v0.0.1", self.run_in_copy("scripts/release.sh", "notes"))
+
+    def test_a_tag_needs_its_day(self) -> None:
+        """The heading of the version says when it came out. A trial goes without."""
+        (self.copy / "dist").mkdir()
+        (self.copy / "dist/SHA256SUMS").write_text("0  nothing\n", encoding="utf-8")
+        page = self.copy / "CHANGELOG.md"
+        text = re.sub(r"(?m)^(## \[[0-9.]+\] - ).*$", r"\1{}", page.read_text(encoding="utf-8"), count=1)
+        for day, kind, code in (("Unreleased", "tag", 1), ("Unreleased", "branch", 0), ("2027-01-01", "tag", 0)):
+            page.write_text(text.replace("{}", day, 1), encoding="utf-8")
+            done = subprocess.run(["scripts/release.sh", "notes"], cwd=self.copy, env={**BRANCH, "GITHUB_REF_TYPE": kind},
+                                  capture_output=True, text=True, check=False)
+            self.assertEqual(done.returncode, code, (day, kind, done.stderr))
+            self.assertEqual("has no day" in done.stderr, code == 1)
 
     def test_an_unknown_part_is_refused(self) -> None:
         """A word that release.sh does not know ends with 2."""
