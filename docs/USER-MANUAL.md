@@ -1,6 +1,6 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 
-# Use the fonts
+# Beonux Fonts: user manual
 
 For people who write, design or build a website. On Beonux the fonts are there already, and every app lists them.
 
