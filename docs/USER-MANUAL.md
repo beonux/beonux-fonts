@@ -1,10 +1,10 @@
 <!-- SPDX-License-Identifier: MIT OR Apache-2.0 -->
 
-# Use the Fonts
+# Use the fonts
 
 For people who write, design or build a website. On Beonux the fonts are there already, and every app lists them.
 
-## Which One to Take
+## Which one to take
 
 | For | Take | Folder |
 | :--- | :--- | :--- |
@@ -16,7 +16,7 @@ For people who write, design or build a website. On Beonux the fonts are there a
 
 The [typography guide](TYPOGRAPHY.md) has sizes and weights.
 
-## Put Them on Your Computer
+## Put them on your computer
 
 Get the files first. **Code**, then **Download ZIP**, on [the page of this repository](https://github.com/beonux/beonux-fonts) does it without Git.
 
@@ -26,7 +26,7 @@ Get the files first. **Code**, then **Download ZIP**, on [the page of this repos
 
 Start the app again if it does not list them. To take a font away, delete its files, or remove it in Font Book or the font settings.
 
-## On a Website
+## On a website
 
 Take the `.woff2` files from [fonts/web](../fonts/web) and serve them from your own address:
 
@@ -38,7 +38,7 @@ Take the `.woff2` files from [fonts/web](../fonts/web) and serve them from your 
 }
 ```
 
-## Coming from Another Font
+## Coming from another font
 
 Install the Beonux fonts first and keep the old ones until you are content. Nothing here changes a file of yours.
 
@@ -60,13 +60,13 @@ Beonux Sans comes from Inter 4.1, and a line of text keeps its length. These sta
 
 Beonux Sans draws Latin, Greek and Cyrillic. Every other script has a font of its own with the name of the script, made from Noto: `Noto Sans Arabic` becomes `Beonux Sans Arabic`. Install the ones you need. Lines get a different length, because Noto Sans has other widths.
 
-### From Another Terminal Font
+### From another terminal font
 
 1. Choose `Beonux Sans Mono` in the settings of your terminal or editor.
 2. It has no ligatures: `->` stays two characters.
 3. It has the lines and blocks for frames, and no icons of Nerd Fonts or Powerline. If your prompt shows boxes, name your old font second, where your terminal takes a list, or turn the icons off.
 
-### For All Apps on Linux
+### For all apps on Linux
 
 Put this into `~/.config/fontconfig/conf.d/60-beonux.conf`. Beonux has it already.
 
@@ -81,12 +81,12 @@ Put this into `~/.config/fontconfig/conf.d/60-beonux.conf`. Beonux has it alread
 
 `fc-match :family=sans-serif` then says `Beonux Sans`. To go back, delete that file.
 
-## What You May Do
+## What you may do
 
 The fonts are under the SIL Open Font License. You may use them for anything, paid work too, and put them into documents, apps and websites.
 
 You may not sell a font by itself. A changed font needs another name than "Beonux". Keep the `OFL.txt` beside a font that you pass on.
 
-## When Something Looks Wrong
+## When something looks wrong
 
 Say in [an issue](https://github.com/beonux/beonux-fonts/issues) which letter, which font and which app, with a picture.
